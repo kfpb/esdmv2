@@ -326,23 +326,23 @@ function permissionHint(id) {
             <div class="space-y-1">
                 <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-medium text-slate-600">
                     <Link href="/absensi" class="hover:text-[#005BAC] flex items-center gap-1 py-0.5">
-                        <i class="pi pi-calendar-check text-[11px]" aria-hidden="true" />
+                        <i class="pi pi-calendar-check text-xs" aria-hidden="true" />
                         <span>Presensi</span>
                     </Link>
                     <span aria-hidden="true">/</span>
                     <span class="text-slate-900 font-semibold">Lapor Tidak Masuk Kerja</span>
                 </nav>
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                    Formulir & Riwayat Izin Ketidakhadiran
+                    Lapor Tidak Masuk Kerja
                 </h1>
-                <p class="text-xs sm:text-sm text-slate-600">
-                    Pelaporan ketidakhadiran (Sakit, Cuti, Dinas Luar, atau Dispensasi Kerja) serta daftar pengajuan tercatat.
+                <p class="text-sm text-slate-600">
+                    Pengajuan sakit, cuti, dinas luar, atau dispensasi.
                 </p>
             </div>
 
             <Link
                 href="/absensi"
-                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition-colors shrink-0 self-start sm:self-auto"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors shrink-0 self-start sm:self-auto"
             >
                 <i class="pi pi-arrow-left text-xs" aria-hidden="true" />
                 <span>Kembali ke Presensi</span>
@@ -357,14 +357,14 @@ function permissionHint(id) {
         >
             <div class="flex items-start gap-3">
                 <i class="pi pi-check-circle text-emerald-700 text-lg mt-0.5 shrink-0" aria-hidden="true" />
-                <p class="text-xs sm:text-sm text-emerald-900 font-medium">{{ $page.props.flash.success }}</p>
+                <p class="text-sm text-emerald-900 font-medium">{{ $page.props.flash.success }}</p>
             </div>
             <Link
                 href="/absensi"
-                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-white border border-emerald-300 text-emerald-900 hover:bg-emerald-100 text-xs font-semibold transition-colors shrink-0"
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-white border border-emerald-300 text-emerald-900 hover:bg-emerald-100 text-sm font-semibold transition-colors shrink-0"
             >
                 <span>Lihat Beranda Presensi</span>
-                <i class="pi pi-arrow-right text-[11px]" aria-hidden="true" />
+                <i class="pi pi-arrow-right text-xs" aria-hidden="true" />
             </Link>
         </div>
 
@@ -374,7 +374,7 @@ function permissionHint(id) {
             class="bg-rose-50 border border-rose-200 rounded-xl p-4 flex items-start gap-3"
         >
             <i class="pi pi-times-circle text-rose-700 text-lg mt-0.5 shrink-0" aria-hidden="true" />
-            <p class="text-xs sm:text-sm text-rose-900 font-medium">{{ $page.props.flash.error }}</p>
+            <p class="text-sm text-rose-900 font-medium">{{ $page.props.flash.error }}</p>
         </div>
 
         <!-- ================= SEGMENTED TAB NAVIGATION (OPSI A) ================= -->
@@ -391,7 +391,7 @@ function permissionHint(id) {
                 :aria-selected="String(activeTab === 'form')"
                 aria-controls="panel-form"
                 :tabindex="activeTab === 'form' ? 0 : -1"
-                class="flex items-center justify-center gap-2 py-2 px-3 min-h-[44px] rounded-lg font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+                class="flex items-center justify-center gap-2 py-2 px-3 min-h-[44px] rounded-lg font-bold text-sm transition-colors cursor-pointer"
                 :class="activeTab === 'form'
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-700 hover:text-slate-900 hover:bg-white/60'"
@@ -410,7 +410,7 @@ function permissionHint(id) {
                 :aria-selected="String(activeTab === 'history')"
                 aria-controls="panel-history"
                 :tabindex="activeTab === 'history' ? 0 : -1"
-                class="flex items-center justify-center gap-2 py-2 px-3 min-h-[44px] rounded-lg font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+                class="flex items-center justify-center gap-2 py-2 px-3 min-h-[44px] rounded-lg font-bold text-sm transition-colors cursor-pointer"
                 :class="activeTab === 'history'
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-700 hover:text-slate-900 hover:bg-white/60'"
@@ -421,7 +421,7 @@ function permissionHint(id) {
                 <span>{{ isAdmin ? 'Riwayat Saya' : 'Riwayat Izin Saya' }}</span>
                 <span
                     v-if="recentRequests.length > 0"
-                    class="px-1.5 py-0.5 rounded-full text-[11px] font-mono"
+                    class="px-1.5 py-0.5 rounded-full text-xs font-mono"
                     :class="activeTab === 'history' ? 'bg-slate-200 text-slate-900' : 'bg-slate-300 text-slate-900'"
                 >
                     {{ recentRequests.length }}
@@ -439,11 +439,11 @@ function permissionHint(id) {
         >
             <div class="px-5 sm:px-7 py-4 border-b border-slate-200/80 flex items-center justify-between gap-3">
                 <div>
-                    <h2 class="font-bold text-sm sm:text-base tracking-tight text-slate-900">
-                        Input Laporan Izin Tidak Hadir
+                    <h2 class="font-bold text-base tracking-tight text-slate-900">
+                        Form Laporan Izin
                     </h2>
                     <p class="text-xs text-slate-600 mt-0.5">
-                        Pengajuan yang disimpan langsung tersinkronisasi ke rekap kehadiran harian.
+                        Langsung tercatat pada rekap kehadiran harian.
                     </p>
                 </div>
             </div>
@@ -453,7 +453,7 @@ function permissionHint(id) {
                 <div
                     v-if="Object.keys(form.errors).length > 0"
                     role="alert"
-                    class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm space-y-1"
+                    class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-sm space-y-1"
                 >
                     <div class="font-bold flex items-center gap-2">
                         <i class="pi pi-exclamation-triangle text-rose-700" aria-hidden="true" />
@@ -468,7 +468,7 @@ function permissionHint(id) {
 
                 <!-- 1. Identitas Pegawai -->
                 <div class="space-y-2">
-                    <p id="heading-applicant" class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    <p id="heading-applicant" class="text-sm font-semibold text-slate-800">
                         Pegawai yang Mengajukan
                     </p>
 
@@ -496,18 +496,18 @@ function permissionHint(id) {
 
                     <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
                         <div>
-                            <span class="text-[11px] uppercase font-bold text-slate-600 tracking-wider">NPP / NIP Pegawai</span>
+                            <span class="text-xs font-medium text-slate-600">NPP / NIP Pegawai</span>
                             <p class="text-sm font-bold font-mono text-slate-900 mt-0.5">
                                 {{ authEmployee?.nip || '-' }}
                             </p>
                         </div>
                         <div>
-                            <span class="text-[11px] uppercase font-bold text-slate-600 tracking-wider">Nama Lengkap</span>
+                            <span class="text-xs font-medium text-slate-600">Nama Lengkap</span>
                             <p class="text-sm font-bold text-slate-900 mt-0.5">
                                 {{ authEmployee?.name || '-' }}
                             </p>
                         </div>
-                        <div class="sm:col-span-2 pt-2 border-t border-slate-200/70 flex items-center gap-2 text-xs text-slate-700">
+                        <div class="sm:col-span-2 pt-2 border-t border-slate-200/70 flex items-center gap-2 text-sm text-slate-700">
                             <i class="pi pi-briefcase text-slate-600" aria-hidden="true" />
                             <span>{{ authEmployee?.position || 'Staf' }} &bull; {{ authEmployee?.division || 'Plant Banjaran' }}</span>
                         </div>
@@ -517,7 +517,7 @@ function permissionHint(id) {
                 <!-- 2. Rentang Tanggal Izin -->
                 <fieldset class="min-w-0 space-y-2 border-0 p-0">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <legend class="text-xs font-bold uppercase tracking-wider text-slate-700 p-0">
+                        <legend class="text-sm font-semibold text-slate-800 p-0">
                             Periode Tanggal Izin <span class="text-rose-700">*</span>
                         </legend>
                         <span
@@ -577,8 +577,8 @@ function permissionHint(id) {
 
                 <!-- 3. Jenis Izin (Grid Simetris 2x4 Desktop) -->
                 <fieldset class="min-w-0 space-y-2 border-0 p-0">
-                    <legend class="text-xs font-bold uppercase tracking-wider text-slate-700 p-0">
-                        Jenis Izin / Kategori Ketidakhadiran <span class="text-rose-700">*</span>
+                    <legend class="text-sm font-semibold text-slate-800 p-0">
+                        Jenis Izin <span class="text-rose-700">*</span>
                     </legend>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -600,7 +600,7 @@ function permissionHint(id) {
                                 class="mt-0.5 shrink-0"
                             />
                             <div class="flex-1 min-w-0">
-                                <p class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                                <p class="text-sm font-bold text-slate-900 leading-snug">
                                     {{ pt.name }}
                                 </p>
                                 <span v-if="permissionHint(pt.id)" class="text-xs text-slate-600 block mt-0.5 leading-snug">
@@ -634,14 +634,14 @@ function permissionHint(id) {
 
                 <!-- 5. Lampiran Bukti Dokumen -->
                 <div class="space-y-2">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-700">
-                        Lampiran Bukti Dokumen (Surat Dokter / Form Cuti / Surat Tugas)
+                    <p class="text-sm font-semibold text-slate-800">
+                        Lampiran Bukti Dokumen
                     </p>
 
                     <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
                         <label
                             for="attachment_file"
-                            class="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-semibold cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-[#005BAC] focus-within:ring-offset-2"
+                            class="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-sm font-semibold cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-[#005BAC] focus-within:ring-offset-2"
                         >
                             <i class="pi pi-upload text-sm" aria-hidden="true" />
                             <span>Pilih Berkas Lampiran</span>
@@ -657,7 +657,7 @@ function permissionHint(id) {
 
                         <div
                             v-if="selectedFileName"
-                            class="flex items-center gap-2 text-xs font-medium text-slate-800 bg-slate-100 px-3 py-1 rounded-lg border border-slate-200 max-w-full"
+                            class="flex items-center gap-2 text-sm font-medium text-slate-800 bg-slate-100 px-3 py-1 rounded-lg border border-slate-200 max-w-full"
                         >
                             <i class="pi pi-file text-[#005BAC] shrink-0" aria-hidden="true" />
                             <span class="truncate max-w-[200px] sm:max-w-xs">{{ selectedFileName }}</span>
@@ -671,7 +671,7 @@ function permissionHint(id) {
                             </button>
                         </div>
                         <span v-else class="text-xs text-slate-600">
-                            Format berkas: JPG, PNG, atau PDF (maksimal 5MB)
+                            Surat dokter/cuti/tugas: JPG, PNG, PDF maks. 5MB
                         </span>
                     </div>
 
@@ -726,16 +726,16 @@ function permissionHint(id) {
             >
                 <div class="flex items-start gap-3">
                     <i class="pi pi-info-circle text-[#005BAC] text-base mt-0.5 shrink-0" aria-hidden="true" />
-                    <p class="text-xs sm:text-sm text-slate-800">
+                    <p class="text-sm text-slate-800">
                         Tab ini menampilkan riwayat laporan izin pribadi Anda. Untuk melihat dan memfilter izin seluruh pegawai KFPB, buka halaman rekap admin.
                     </p>
                 </div>
                 <Link
                     href="/admin/izin"
-                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-[#005BAC] hover:bg-[#004280] text-white font-semibold text-xs transition-colors shrink-0"
+                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-[#005BAC] hover:bg-[#004280] text-white font-semibold text-sm transition-colors shrink-0"
                 >
                     <span>Rekap Izin Pegawai</span>
-                    <i class="pi pi-arrow-right text-[11px]" aria-hidden="true" />
+                    <i class="pi pi-arrow-right text-xs" aria-hidden="true" />
                 </Link>
             </div>
 
@@ -746,11 +746,11 @@ function permissionHint(id) {
                             <i class="pi pi-history text-base" aria-hidden="true" />
                         </div>
                         <div>
-                            <h2 class="font-bold text-sm sm:text-base text-slate-900 tracking-tight">
+                            <h2 class="font-bold text-base text-slate-900 tracking-tight">
                                 {{ isAdmin ? 'Riwayat Laporan Izin Pribadi' : 'Riwayat Laporan Izin Saya' }}
                             </h2>
                             <p class="text-xs text-slate-600">
-                                Menampilkan {{ recentRequests.length }} permohonan terbaru milik Anda
+                                {{ recentRequests.length }} permohonan terbaru
                             </p>
                         </div>
                     </div>
@@ -764,7 +764,7 @@ function permissionHint(id) {
                         outlined
                         :loading="isRefreshingHistory"
                         :disabled="isRefreshingHistory"
-                        class="min-h-[44px] text-xs !text-slate-700"
+                        class="min-h-[44px] text-sm !text-slate-700"
                         @click="refreshHistory"
                     />
                 </div>
@@ -813,7 +813,7 @@ function permissionHint(id) {
                         </div>
                         <div class="space-y-1 max-w-md mx-auto">
                             <p class="text-sm font-bold text-slate-900">Belum Ada Riwayat Laporan Izin</p>
-                            <p class="text-xs text-slate-600">
+                            <p class="text-sm text-slate-600">
                                 Pengajuan sakit, cuti, dinas luar, atau dispensasi yang Anda laporkan akan langsung tampil di sini setelah tersimpan.
                             </p>
                         </div>
@@ -863,18 +863,18 @@ function permissionHint(id) {
                                 </Column>
                                 <Column field="raw_start_date" header="Periode Tanggal" sortable style="min-width: 175px">
                                     <template #body="{ data }">
-                                        <div class="font-mono text-xs text-slate-800">
+                                        <div class="font-mono text-sm text-slate-800">
                                             {{ data.start_date }}
                                             <span v-if="data.start_date !== data.end_date">s/d {{ data.end_date }}</span>
                                         </div>
-                                        <span class="text-[11px] font-medium text-slate-600">
+                                        <span class="text-xs font-medium text-slate-600">
                                             {{ data.duration_days }} hari
                                         </span>
                                     </template>
                                 </Column>
                                 <Column field="reason" header="Keterangan" style="min-width: 220px">
                                     <template #body="{ data }">
-                                        <p class="text-xs text-slate-700 line-clamp-2 max-w-md">
+                                        <p class="text-sm text-slate-700 line-clamp-2 max-w-md">
                                             {{ data.reason }}
                                         </p>
                                     </template>
@@ -886,12 +886,12 @@ function permissionHint(id) {
                                             :href="data.attachment_url"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            class="inline-flex items-center gap-1.5 min-h-[44px] px-2 text-xs text-[#005BAC] hover:underline font-semibold"
+                                            class="inline-flex items-center gap-1.5 min-h-[44px] px-2 text-sm text-[#005BAC] hover:underline font-semibold"
                                         >
                                             <i class="pi pi-paperclip text-xs" aria-hidden="true" />
                                             <span>Lihat</span>
                                         </a>
-                                        <span v-else class="text-xs text-slate-600">-</span>
+                                        <span v-else class="text-sm text-slate-600">-</span>
                                     </template>
                                 </Column>
                                 <Column field="approval_status" header="Status" sortable style="min-width: 115px">
@@ -912,7 +912,7 @@ function permissionHint(id) {
                                             severity="secondary"
                                             outlined
                                             :aria-label="'Detail ' + data.type_name + ' ' + data.start_date"
-                                            class="min-h-[44px] text-xs !text-slate-700"
+                                            class="min-h-[44px] text-sm !text-slate-700"
                                             @click="openDetail(data)"
                                         />
                                     </template>
@@ -932,10 +932,10 @@ function permissionHint(id) {
                                         <div class="flex items-start justify-between gap-2">
                                             <div>
                                                 <h3 class="text-sm font-bold text-slate-900">{{ req.type_name }}</h3>
-                                                <p class="font-mono text-xs text-slate-700 mt-0.5">
+                                                <p class="font-mono text-sm text-slate-700 mt-0.5">
                                                     {{ req.start_date }}
                                                     <span v-if="req.start_date !== req.end_date">s/d {{ req.end_date }}</span>
-                                                    <span class="font-sans text-slate-600"> &bull; {{ req.duration_days }} hari</span>
+                                                    <span class="font-sans text-xs text-slate-600"> &bull; {{ req.duration_days }} hari</span>
                                                 </p>
                                             </div>
                                             <Tag
@@ -945,7 +945,7 @@ function permissionHint(id) {
                                             />
                                         </div>
 
-                                        <p class="text-xs text-slate-700 line-clamp-2">
+                                        <p class="text-sm text-slate-700 line-clamp-2">
                                             {{ req.reason !== '-' ? req.reason : 'Tidak ada keterangan tambahan.' }}
                                         </p>
                                     </div>
@@ -956,7 +956,7 @@ function permissionHint(id) {
                                             :href="req.attachment_url"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            class="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg text-xs text-[#005BAC] font-semibold hover:bg-blue-50 transition-colors"
+                                            class="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg text-sm text-[#005BAC] font-semibold hover:bg-blue-50 transition-colors"
                                         >
                                             <i class="pi pi-paperclip text-xs" aria-hidden="true" />
                                             <span>Buka Lampiran</span>
@@ -970,7 +970,7 @@ function permissionHint(id) {
                                             severity="secondary"
                                             outlined
                                             :aria-label="'Detail ' + req.type_name + ' ' + req.start_date"
-                                            class="min-h-[44px] text-xs !text-slate-700"
+                                            class="min-h-[44px] text-sm !text-slate-700"
                                             @click="openDetail(req)"
                                         />
                                     </div>
@@ -989,10 +989,10 @@ function permissionHint(id) {
                                     severity="secondary"
                                     outlined
                                     :disabled="responsivePage <= 1"
-                                    class="min-h-[44px] text-xs"
+                                    class="min-h-[44px] text-sm"
                                     @click="responsivePage--"
                                 />
-                                <span class="text-xs font-mono text-slate-700">
+                                <span class="text-sm font-mono text-slate-700">
                                     Hal {{ responsivePage }} / {{ responsiveTotalPages }}
                                 </span>
                                 <Button
@@ -1003,7 +1003,7 @@ function permissionHint(id) {
                                     severity="secondary"
                                     outlined
                                     :disabled="responsivePage >= responsiveTotalPages"
-                                    class="min-h-[44px] text-xs"
+                                    class="min-h-[44px] text-sm"
                                     @click="responsivePage++"
                                 />
                             </div>
@@ -1024,11 +1024,11 @@ function permissionHint(id) {
             <div v-if="activeDetail" class="space-y-4 text-sm">
                 <div class="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                     <div>
-                        <p class="text-[11px] uppercase font-bold text-slate-600">Jenis Izin</p>
+                        <p class="text-xs font-medium text-slate-600">Jenis Izin</p>
                         <p class="font-bold text-slate-900 mt-0.5">{{ activeDetail.type_name }}</p>
                     </div>
                     <div>
-                        <p class="text-[11px] uppercase font-bold text-slate-600">Status</p>
+                        <p class="text-xs font-medium text-slate-600">Status</p>
                         <div class="mt-0.5">
                             <Tag
                                 :value="getStatusLabel(activeDetail.approval_status)"
@@ -1038,15 +1038,15 @@ function permissionHint(id) {
                         </div>
                     </div>
                     <div>
-                        <p class="text-[11px] uppercase font-bold text-slate-600">Periode Tanggal</p>
-                        <p class="font-mono text-xs text-slate-900 mt-0.5">
+                        <p class="text-xs font-medium text-slate-600">Periode Tanggal</p>
+                        <p class="font-mono text-sm text-slate-900 mt-0.5">
                             {{ activeDetail.start_date }}
                             <span v-if="activeDetail.start_date !== activeDetail.end_date">s/d {{ activeDetail.end_date }}</span>
                         </p>
                     </div>
                     <div>
-                        <p class="text-[11px] uppercase font-bold text-slate-600">Durasi & Dicatat</p>
-                        <p class="text-xs text-slate-800 mt-0.5">
+                        <p class="text-xs font-medium text-slate-600">Durasi &amp; Dicatat</p>
+                        <p class="text-sm text-slate-800 mt-0.5">
                             <span class="font-bold text-[#005BAC]">{{ activeDetail.duration_days }} hari</span>
                             <span v-if="activeDetail.created_at" class="text-slate-600"> &bull; {{ activeDetail.created_at }}</span>
                         </p>
@@ -1054,21 +1054,21 @@ function permissionHint(id) {
                 </div>
 
                 <div class="space-y-1">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-700">Keterangan / Alasan</p>
-                    <div class="p-3 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-800 whitespace-pre-wrap">
+                    <p class="text-sm font-semibold text-slate-800">Keterangan / Alasan</p>
+                    <div class="p-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 whitespace-pre-wrap">
                         {{ activeDetail.reason !== '-' ? activeDetail.reason : 'Tidak ada keterangan tambahan.' }}
                     </div>
                 </div>
 
                 <div class="space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                        <p class="text-xs font-bold uppercase tracking-wider text-slate-700">Lampiran Bukti Dokumen</p>
+                        <p class="text-sm font-semibold text-slate-800">Lampiran Bukti Dokumen</p>
                         <a
                             v-if="activeDetail.attachment_url"
                             :href="activeDetail.attachment_url"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex items-center gap-1.5 min-h-[44px] px-2 text-xs text-[#005BAC] hover:underline font-semibold"
+                            class="inline-flex items-center gap-1.5 min-h-[44px] px-2 text-sm text-[#005BAC] hover:underline font-semibold"
                         >
                             <i class="pi pi-external-link text-xs" aria-hidden="true" />
                             <span>Buka Berkas Asli</span>
@@ -1083,7 +1083,7 @@ function permissionHint(id) {
                         />
                     </div>
                     <div v-else-if="activeDetail.attachment_url && activeDetail.is_pdf" class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-2.5 text-xs text-slate-800">
+                        <div class="flex items-center gap-2.5 text-sm text-slate-800">
                             <i class="pi pi-file-pdf text-rose-700 text-lg" aria-hidden="true" />
                             <span>Dokumen lampiran berformat PDF.</span>
                         </div>
@@ -1091,12 +1091,12 @@ function permissionHint(id) {
                             :href="activeDetail.attachment_url"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex items-center justify-center px-3 py-2 min-h-[44px] rounded-lg bg-[#005BAC] text-white text-xs font-semibold hover:bg-[#004280]"
+                            class="inline-flex items-center justify-center px-3 py-2 min-h-[44px] rounded-lg bg-[#005BAC] text-white text-sm font-semibold hover:bg-[#004280]"
                         >
                             Buka PDF
                         </a>
                     </div>
-                    <div v-else class="p-4 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs text-slate-600">
+                    <div v-else class="p-4 rounded-xl border border-slate-200 bg-slate-50 text-center text-sm text-slate-600">
                         Tidak ada berkas lampiran yang disertakan pada pengajuan ini.
                     </div>
                 </div>
