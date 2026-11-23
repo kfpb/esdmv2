@@ -57,11 +57,11 @@ const props = defineProps({
 
 const toast = useToast();
 
-// State Tab Aktif ('my_permits' | 'approval')
-const activeTab = ref(props.subordinatePendingCount > 0 && props.isSupervisor ? 'approval' : 'my_permits');
-
-// State Modal Form Pengajuan Mandiri
-const showCreateModal = ref(false);
+// State Tab Aktif ('form' | 'my_permits' | 'approval')
+const activeTab = ref(props.subordinatePendingCount > 0 && props.isSupervisor ? 'approval' : 'form');
+const formTabButtonRef = ref(null);
+const myPermitsTabButtonRef = ref(null);
+const approvalTabButtonRef = ref(null);
 
 // Tanggal izin (Date object untuk PrimeVue DatePicker)
 function getInitialDate() {
@@ -87,16 +87,38 @@ const minDateObj = computed(() => {
     return d;
 });
 
-function openCreateModal() {
-    if (!selectedDate.value) {
+function switchTab(tab) {
+    if (tab === 'form' && !selectedDate.value) {
         selectedDate.value = getInitialDate();
     }
-    showCreateModal.value = true;
+    activeTab.value = tab;
 }
 
-function closeCreateModal() {
-    showCreateModal.value = false;
+function handleTabKeydown(event, currentTab) {
+    const tabs = props.isSupervisor ? ['form', 'my_permits', 'approval'] : ['form', 'my_permits'];
+    const idx = tabs.indexOf(currentTab);
+    let nextTab = null;
+    if (event.key === 'ArrowRight') nextTab = tabs[(idx + 1) % tabs.length];
+    else if (event.key === 'ArrowLeft') nextTab = tabs[(idx - 1 + tabs.length) % tabs.length];
+    else if (event.key === 'Home') nextTab = tabs[0];
+    else if (event.key === 'End') nextTab = tabs[tabs.length - 1];
+
+    if (!nextTab) return;
+    event.preventDefault();
+    switchTab(nextTab);
+    const refMap = {
+        form: formTabButtonRef,
+        my_permits: myPermitsTabButtonRef,
+        approval: approvalTabButtonRef,
+    };
+    refMap[nextTab]?.value?.focus();
 }
+
+const activeTodayTicket = computed(() =>
+    (props.myExitPermits || []).find(
+        (item) => item.raw_date === props.todayDate && [1, 3].includes(item.approval_status)
+    ) || null
+);
 
 // Form Pengajuan Mandiri
 const form = useForm({
@@ -132,7 +154,6 @@ function submitForm() {
             });
             form.reset('exit_time', 'return_time', 'reason');
             selectedDate.value = getInitialDate();
-            closeCreateModal();
             activeTab.value = 'my_permits';
         },
         onError: (errs) => {
@@ -295,7 +316,6 @@ function closeApprovalModal() {
 // Tutup modal dengan tombol Escape
 function handleEscapeKey(e) {
     if (e.key === 'Escape') {
-        if (showCreateModal.value) closeCreateModal();
         if (showTicketModal.value) closeTicketModal();
         if (approvalDialog.show) closeApprovalModal();
     }
@@ -508,167 +528,506 @@ function handleExportCurrentTabPdf() {
     <Head title="Izin Keluar Kantor & Approval Atasan - eSDM KFPB" />
     <Toast position="top-right" />
 
-    <div class="space-y-5 max-w-7xl mx-auto px-3 sm:px-6 py-2">
+    <div class="space-y-5 max-w-7xl mx-auto px-3 sm:px-6 pt-1 pb-6">
 
-        <!-- ================= TOP HEADER BREADCRUMB & TITLE ================= -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <!-- ================= TOP PAGE HEADER (FLAT ON CANVAS, SERAGAM) ================= -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div class="space-y-1">
-                <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
-                    <Link href="/absensi" class="hover:text-[#005BAC] flex items-center gap-1">
-                        <i class="pi pi-calendar-check text-[11px]" />
+                <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-medium text-slate-600">
+                    <Link href="/absensi" class="hover:text-[#005BAC] flex items-center gap-1 py-0.5">
+                        <i class="pi pi-calendar-check text-xs" aria-hidden="true" />
                         <span>Presensi</span>
                     </Link>
-                    <span>/</span>
-                    <span class="text-slate-800 font-semibold">Izin Keluar</span>
-                </div>
-                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
+                    <span aria-hidden="true">/</span>
+                    <span class="text-slate-900 font-semibold">Izin Keluar</span>
+                </nav>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight flex flex-wrap items-center gap-2">
                     <span>Izin Keluar</span>
                     <span v-if="isSupervisor" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#005BAC] border border-blue-200">
                         Atasan Langsung
                     </span>
                 </h1>
-                <p class="text-xs sm:text-sm text-slate-500">
-                    Pengajuan izin keluar sementara, izin datang terlambat, serta persetujuan approval izin bawahan KFPB.
+                <p class="text-sm text-slate-600">
+                    Pengajuan izin keluar sementara, datang terlambat, dan persetujuan atasan.
                 </p>
             </div>
 
-            <!-- Tombol Aksi Utama -->
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <!-- Tombol Primer: Ajukan Izin Keluar (PrimeVue Button) -->
-                <Button
-                    label="Ajukan Izin Keluar"
-                    icon="pi pi-plus"
-                    size="small"
-                    @click="openCreateModal"
-                />
-
-                <!-- Tombol Navigasi Scanner Satpam (Jika Akun Satpam) -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-auto">
                 <Link
                     v-if="isSecurity"
                     href="/izin-keluar/scan"
-                    class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors shadow-xs"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm transition-colors shadow-xs"
                 >
-                    <i class="pi pi-qrcode text-xs" />
+                    <i class="pi pi-qrcode text-xs" aria-hidden="true" />
                     <span>Scanner Satpam</span>
                 </Link>
 
                 <Link
                     href="/absensi"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-700 bg-slate-50 hover:bg-slate-100 font-semibold text-xs transition-colors"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors"
                 >
-                    <i class="pi pi-arrow-left text-xs" />
-                    <span class="hidden sm:inline">Presensi</span>
+                    <i class="pi pi-arrow-left text-xs" aria-hidden="true" />
+                    <span>Kembali ke Presensi</span>
                 </Link>
             </div>
         </div>
 
+        <!-- ================= PINTASAN TIKET GATE PASS AKTIF HARI INI ================= -->
+        <div
+            v-if="activeTodayTicket"
+            role="status"
+            class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+            <div class="flex items-start gap-3">
+                <i class="pi pi-qrcode text-emerald-700 text-lg mt-0.5 shrink-0" aria-hidden="true" />
+                <div class="space-y-0.5 text-sm">
+                    <p class="font-bold text-emerald-950">
+                        Tiket Gate Pass Aktif Hari Ini ({{ activeTodayTicket.kode_izin }})
+                    </p>
+                    <p class="text-xs sm:text-sm text-emerald-900">
+                        Jadwal:
+                        <span class="font-mono font-semibold">
+                            {{ activeTodayTicket.exit_time !== '00:00' ? activeTodayTicket.exit_time : 'Datang Terlambat' }}
+                            {{ activeTodayTicket.return_time ? 's/d ' + activeTodayTicket.return_time : (activeTodayTicket.exit_time !== '00:00' ? '(Langsung Pulang)' : '') }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+            <Button
+                type="button"
+                label="Buka Tiket QR"
+                icon="pi pi-qrcode"
+                severity="success"
+                size="small"
+                class="min-h-[44px] shrink-0 self-start sm:self-auto"
+                @click="openTicket(activeTodayTicket)"
+            />
+        </div>
+
         <!-- ================= BANNER PRIORITAS PERSETUJUAN ATASAN ================= -->
         <div
-            v-if="isSupervisor && subordinatePendingCount > 0"
+            v-if="isSupervisor && subordinatePendingCount > 0 && activeTab !== 'approval'"
             class="p-4 rounded-2xl bg-amber-50 border border-amber-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
             <div class="flex items-center gap-3">
                 <div class="size-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-                    <i class="pi pi-bell text-lg" />
+                    <i class="pi pi-bell text-lg" aria-hidden="true" />
                 </div>
                 <div class="space-y-0.5">
-                    <p class="font-bold text-amber-950 text-xs sm:text-sm">
+                    <p class="font-bold text-amber-950 text-sm">
                         {{ subordinatePendingCount }} Pengajuan Izin Bawahan Menunggu Tindakan Anda
                     </p>
-                    <p class="text-[11px] text-amber-800 leading-tight">
-                        Sebagai atasan langsung, berikan keputusan persetujuan untuk menerbitkan Gate Pass tiket pos satpam.
+                    <p class="text-xs sm:text-sm text-amber-900 leading-tight">
+                        Tinjau pengajuan untuk menerbitkan Gate Pass satpam.
                     </p>
                 </div>
             </div>
 
             <button
                 type="button"
-                class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white font-bold text-xs transition-colors shrink-0 self-start sm:self-auto cursor-pointer inline-flex items-center gap-1.5"
-                @click="activeTab = 'approval'"
+                class="px-4 py-2 min-h-[44px] rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white font-bold text-sm transition-colors shrink-0 self-start sm:self-auto cursor-pointer inline-flex items-center gap-1.5"
+                @click="switchTab('approval')"
             >
-                <i class="pi pi-check-square text-xs" />
-                <span>Tinjau Persetujuan Sekarang</span>
+                <i class="pi pi-check-square text-xs" aria-hidden="true" />
+                <span>Tinjau Sekarang</span>
             </button>
         </div>
 
-        <!-- ================= SEGMENTED TAB NAVIGATION (ZERO-SCROLL MOBILE FIT) ================= -->
-        <div v-if="isSupervisor" class="grid grid-cols-2 p-1.5 bg-slate-200/70 rounded-2xl max-w-md w-full select-none">
-            <!-- Tab 1: Riwayat Saya -->
+        <!-- ================= SEGMENTED TAB NAVIGATION ================= -->
+        <div
+            role="tablist"
+            aria-label="Navigasi Formulir, Riwayat, dan Persetujuan Izin Keluar"
+            class="grid p-1 bg-slate-200/80 rounded-xl w-full select-none"
+            :class="isSupervisor ? 'grid-cols-3 max-w-2xl' : 'grid-cols-2 max-w-md'"
+        >
             <button
+                id="tab-form"
+                ref="formTabButtonRef"
                 type="button"
-                class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer"
-                :class="activeTab === 'my_permits'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'"
-                @click="activeTab = 'my_permits'"
+                role="tab"
+                :aria-selected="String(activeTab === 'form')"
+                aria-controls="panel-form"
+                :tabindex="activeTab === 'form' ? 0 : -1"
+                class="flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-2 sm:px-3 min-h-[44px] rounded-lg font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+                :class="activeTab === 'form'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-700 hover:text-slate-900 hover:bg-white/60'"
+                @click="switchTab('form')"
+                @keydown="handleTabKeydown($event, 'form')"
             >
-                <i class="pi pi-history text-xs" />
-                <span>Riwayat Saya</span>
+                <i
+                    class="pi pi-file-edit text-xs shrink-0"
+                    :class="isSupervisor ? 'hidden sm:inline' : ''"
+                    aria-hidden="true"
+                />
+                <template v-if="isSupervisor">
+                    <span class="sm:hidden">Ajukan</span>
+                    <span class="hidden sm:inline">Form Izin Keluar</span>
+                </template>
+                <span v-else>Form Izin Keluar</span>
+            </button>
+
+            <button
+                id="tab-my-permits"
+                ref="myPermitsTabButtonRef"
+                type="button"
+                role="tab"
+                :aria-selected="String(activeTab === 'my_permits')"
+                aria-controls="panel-my-permits"
+                :tabindex="activeTab === 'my_permits' ? 0 : -1"
+                class="flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-2 sm:px-3 min-h-[44px] rounded-lg font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+                :class="activeTab === 'my_permits'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-700 hover:text-slate-900 hover:bg-white/60'"
+                @click="switchTab('my_permits')"
+                @keydown="handleTabKeydown($event, 'my_permits')"
+            >
+                <i
+                    class="pi pi-history text-xs shrink-0"
+                    :class="isSupervisor ? 'hidden sm:inline' : ''"
+                    aria-hidden="true"
+                />
+                <template v-if="isSupervisor">
+                    <span class="sm:hidden">Riwayat</span>
+                    <span class="hidden sm:inline">Riwayat Saya</span>
+                </template>
+                <span v-else>Riwayat Saya</span>
                 <span
                     v-if="myExitPermits.length > 0"
-                    class="px-1.5 py-0.2 rounded-full text-[10px]"
-                    :class="activeTab === 'my_permits' ? 'bg-slate-100 text-slate-700 font-mono' : 'bg-slate-300 text-slate-800 font-mono'"
+                    class="px-1.5 py-0.5 rounded-full text-xs font-mono shrink-0"
+                    :class="activeTab === 'my_permits' ? 'bg-slate-200 text-slate-900' : 'bg-slate-300 text-slate-900'"
                 >
                     {{ myExitPermits.length }}
                 </span>
             </button>
 
-            <!-- Tab 2: Persetujuan Bawahan -->
             <button
+                v-if="isSupervisor"
+                id="tab-approval"
+                ref="approvalTabButtonRef"
                 type="button"
-                class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer"
+                role="tab"
+                :aria-selected="String(activeTab === 'approval')"
+                aria-controls="panel-approval"
+                :tabindex="activeTab === 'approval' ? 0 : -1"
+                class="flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-2 sm:px-3 min-h-[44px] rounded-lg font-bold text-xs sm:text-sm transition-colors cursor-pointer"
                 :class="activeTab === 'approval'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'"
-                @click="activeTab = 'approval'"
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-700 hover:text-slate-900 hover:bg-white/60'"
+                @click="switchTab('approval')"
+                @keydown="handleTabKeydown($event, 'approval')"
             >
-                <i class="pi pi-check-square text-xs" />
+                <i class="pi pi-check-square text-xs shrink-0 hidden sm:inline" aria-hidden="true" />
                 <span>Persetujuan</span>
                 <span
                     v-if="subordinatePendingCount > 0"
-                    class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white animate-pulse"
+                    class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 shrink-0"
                 >
                     {{ subordinatePendingCount }}
                 </span>
             </button>
         </div>
 
-        <!-- ================= VIEW 1: TAB RIWAYAT SAYA (DATA-FIRST) ================= -->
-        <div v-show="activeTab === 'my_permits'" class="space-y-4">
-            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-6 space-y-4">
+        <!-- ================= VIEW 1: TAB FORMULIR PENGAJUAN IZIN KELUAR ================= -->
+        <div
+            id="panel-form"
+            role="tabpanel"
+            aria-labelledby="tab-form"
+            v-show="activeTab === 'form'"
+            class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-[#005BAC] shadow-sm overflow-hidden"
+        >
+            <div class="px-5 sm:px-7 py-4 border-b border-slate-200/80 flex items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-bold text-base tracking-tight text-slate-900">
+                        Form Pengajuan Izin Keluar
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                        Pengajuan izin keluar sementara atau datang terlambat dengan persetujuan atasan langsung.
+                    </p>
+                </div>
+            </div>
+
+            <form id="exitPermitForm" @submit.prevent="submitForm" class="p-5 sm:p-7 space-y-5 text-sm">
+                <!-- Error Summary -->
+                <div
+                    v-if="Object.keys(form.errors).length > 0"
+                    role="alert"
+                    class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm space-y-1"
+                >
+                    <div class="font-bold flex items-center gap-2 text-rose-900">
+                        <i class="pi pi-exclamation-triangle" aria-hidden="true" />
+                        <span>Mohon Perbaiki Isian Formulir:</span>
+                    </div>
+                    <ul class="list-disc list-inside space-y-0.5 text-rose-700 pl-1">
+                        <li v-for="(errMsg, errField) in form.errors" :key="errField">{{ errMsg }}</li>
+                    </ul>
+                </div>
+
+                <!-- 1. Identitas Pemohon -->
+                <div class="space-y-1.5">
+                    <label class="block text-sm font-semibold text-slate-800">
+                        Data Pegawai Pemohon
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <div>
+                            <span class="text-xs font-medium text-slate-600 block">NPP / NIP</span>
+                            <span class="text-sm font-semibold font-mono text-slate-900">{{ authEmployee.nip }}</span>
+                        </div>
+                        <div>
+                            <span class="text-xs font-medium text-slate-600 block">Nama Lengkap</span>
+                            <span class="text-sm font-semibold text-slate-900">{{ authEmployee.name }}</span>
+                        </div>
+                        <div>
+                            <span class="text-xs font-medium text-slate-600 block">Bagian / Unit</span>
+                            <span class="text-sm text-slate-800 truncate block">{{ authEmployee.division }}</span>
+                        </div>
+                        <div>
+                            <span class="text-xs font-medium text-slate-600 block">Jabatan</span>
+                            <span class="text-sm text-slate-800 truncate block">{{ authEmployee.position }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Atasan Langsung yang Menyetujui (Otomatis Terdeteksi Seperti ESDM Lama) -->
+                <div class="space-y-1.5">
+                    <label class="block text-sm font-semibold text-slate-800">
+                        Atasan Langsung yang Menyetujui
+                    </label>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="size-10 rounded-xl bg-blue-100/80 text-[#005BAC] flex items-center justify-center shrink-0">
+                                <i class="pi pi-user-check text-lg" aria-hidden="true" />
+                            </div>
+                            <div class="space-y-0.5">
+                                <div class="text-sm font-bold text-slate-800 flex items-center gap-1.5 flex-wrap">
+                                    <span>{{ form.atasan_nama }}</span>
+                                    <span class="font-mono text-xs font-normal text-slate-600">({{ form.atasan_nip }})</span>
+                                </div>
+                                <p class="text-xs text-slate-600">
+                                    Pengajuan otomatis diteruskan ke atasan ini.
+                                </p>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold shrink-0 self-start sm:self-auto">
+                            <i class="pi pi-check text-xs" aria-hidden="true" />
+                            <span>Atasan Terverifikasi</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 3. Pilihan Tipe Izin Keluar -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-slate-800">
+                        Pilih Tipe Izin Keluar <span class="text-rose-700">*</span>
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Tipe Keluar Sementara -->
+                        <label
+                            for="type_keluar_tengah"
+                            class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all select-none"
+                            :class="form.type === 'keluar_tengah'
+                                ? 'bg-blue-50/70 border-[#005BAC] ring-1 ring-[#005BAC] shadow-xs'
+                                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50'"
+                        >
+                            <RadioButton
+                                v-model="form.type"
+                                inputId="type_keluar_tengah"
+                                value="keluar_tengah"
+                                class="mt-0.5"
+                            />
+                            <div class="space-y-0.5">
+                                <p class="text-sm font-bold text-slate-900">
+                                    Keluar Sementara (Jam Kerja)
+                                </p>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Keluar di tengah jam kerja, perlu scan keluar &amp; kembali di pos satpam.
+                                </p>
+                            </div>
+                        </label>
+
+                        <!-- Tipe Datang Terlambat -->
+                        <label
+                            for="type_datang_terlambat"
+                            class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all select-none"
+                            :class="form.type === 'datang_terlambat'
+                                ? 'bg-blue-50/70 border-[#005BAC] ring-1 ring-[#005BAC] shadow-xs'
+                                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50'"
+                        >
+                            <RadioButton
+                                v-model="form.type"
+                                inputId="type_datang_terlambat"
+                                value="datang_terlambat"
+                                class="mt-0.5"
+                            />
+                            <div class="space-y-0.5">
+                                <p class="text-sm font-bold text-slate-900">
+                                    Datang Terlambat
+                                </p>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Masuk lebih lambat dari shift, scan sekali saat tiba di pos.
+                                </p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 4. Tanggal & Jam Menggunakan Komponen Template PrimeVue (/forms) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
+                    <!-- Tanggal Izin (PrimeVue DatePicker dengan IftaLabel) -->
+                    <div>
+                        <IftaLabel class="w-full">
+                            <DatePicker
+                                id="date"
+                                inputId="date"
+                                v-model="selectedDate"
+                                class="w-full"
+                                dateFormat="dd/mm/yy"
+                                :minDate="minDateObj"
+                                showIcon
+                                :invalid="!!form.errors.date"
+                            />
+                            <label for="date">Tanggal Izin *</label>
+                        </IftaLabel>
+                        <small v-if="form.errors.date" class="text-xs text-rose-700 font-medium block mt-1">{{ form.errors.date }}</small>
+                    </div>
+
+                    <!-- Keluar Tengah (Jam Keluar) -->
+                    <div v-if="form.type === 'keluar_tengah'">
+                        <IftaLabel class="w-full">
+                            <InputText
+                                id="exit_time"
+                                v-model="form.exit_time"
+                                type="time"
+                                class="w-full"
+                                :invalid="!!form.errors.exit_time"
+                            />
+                            <label for="exit_time">Jam Rencana Keluar *</label>
+                        </IftaLabel>
+                        <small v-if="form.errors.exit_time" class="text-xs text-rose-700 font-medium block mt-1">{{ form.errors.exit_time }}</small>
+                    </div>
+
+                    <!-- Keluar Tengah (Jam Kembali) -->
+                    <div v-if="form.type === 'keluar_tengah'">
+                        <IftaLabel class="w-full">
+                            <InputText
+                                id="return_time"
+                                v-model="form.return_time"
+                                type="time"
+                                class="w-full"
+                                :disabled="!form.is_returning"
+                                :invalid="!!form.errors.return_time"
+                            />
+                            <label for="return_time">Jam Rencana Kembali</label>
+                        </IftaLabel>
+                        <small v-if="form.errors.return_time" class="text-xs text-rose-700 font-medium block mt-1">{{ form.errors.return_time }}</small>
+                    </div>
+
+                    <!-- Datang Terlambat (Jam Rencana Tiba) -->
+                    <div v-if="form.type === 'datang_terlambat'" class="sm:col-span-2">
+                        <IftaLabel class="w-full">
+                            <InputText
+                                id="return_time_late"
+                                v-model="form.return_time"
+                                type="time"
+                                class="w-full"
+                                :invalid="!!form.errors.return_time"
+                            />
+                            <label for="return_time_late">Jam Rencana Tiba / Masuk Kerja *</label>
+                        </IftaLabel>
+                        <small v-if="form.errors.return_time" class="text-xs text-rose-700 font-medium block mt-1">{{ form.errors.return_time }}</small>
+                        <span class="text-xs text-slate-600 block mt-1">Perkiraan waktu tiba di pos satpam KFPB.</span>
+                    </div>
+                </div>
+
+                <!-- Kembali ke Kantor? (Khusus Keluar Tengah) -->
+                <div v-if="form.type === 'keluar_tengah'" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="text-sm font-semibold text-slate-900 block">Kembali lagi ke pabrik hari ini?</span>
+                        <span class="text-xs text-slate-600 block">Pilih "Tidak" jika langsung pulang.</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-2">
+                            <RadioButton v-model="form.is_returning" inputId="returning_yes" :value="true" />
+                            <label for="returning_yes" class="text-sm font-medium text-slate-800 cursor-pointer">Ya, Kembali</label>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <RadioButton v-model="form.is_returning" inputId="returning_no" :value="false" />
+                            <label for="returning_no" class="text-sm font-medium text-slate-800 cursor-pointer">Tidak (Langsung Pulang)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Alasan / Keperluan (PrimeVue Textarea dengan IftaLabel) -->
+                <div class="space-y-1">
+                    <IftaLabel class="w-full">
+                        <Textarea
+                            id="reason"
+                            v-model="form.reason"
+                            rows="3"
+                            class="w-full"
+                            :invalid="!!form.errors.reason"
+                            placeholder=" "
+                        />
+                        <label for="reason">Alasan / Keperluan Izin Keluar *</label>
+                    </IftaLabel>
+                    <small v-if="form.errors.reason" class="text-xs text-rose-700 font-medium block mt-1">{{ form.errors.reason }}</small>
+                </div>
+
+                <div class="pt-4 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
+                    <Button
+                        type="button"
+                        label="Lihat Riwayat"
+                        icon="pi pi-history"
+                        severity="secondary"
+                        outlined
+                        size="small"
+                        class="min-h-[44px] !text-slate-700"
+                        @click="switchTab('my_permits')"
+                    />
+                    <Button
+                        type="submit"
+                        label="Kirim Pengajuan ke Atasan"
+                        icon="pi pi-send"
+                        :disabled="form.processing"
+                        :loading="form.processing"
+                        size="small"
+                        class="!bg-[#005BAC] hover:!bg-[#004280] !border-[#005BAC] !text-white min-h-[44px] font-semibold"
+                    />
+                </div>
+            </form>
+        </div>
+
+        <!-- ================= VIEW 2: TAB RIWAYAT SAYA ================= -->
+        <div
+            id="panel-my-permits"
+            role="tabpanel"
+            aria-labelledby="tab-my-permits"
+            v-show="activeTab === 'my_permits'"
+            class="space-y-4"
+        >
+            <div class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-[#005BAC] shadow-sm p-4 sm:p-6 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
                     <div class="flex items-center gap-2.5">
                         <div class="size-8 rounded-xl bg-blue-50 text-[#005BAC] flex items-center justify-center shrink-0">
-                            <i class="pi pi-history text-base" />
+                            <i class="pi pi-history text-base" aria-hidden="true" />
                         </div>
-                        <div>
-                            <h3 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
-                                Riwayat Izin Keluar Kantor Saya
-                            </h3>
-                            <p class="text-xs text-slate-500">
-                                Daftar pengajuan perizinan keluar kantor Anda yang tercatat di sistem eSDM KFPB.
-                            </p>
-                        </div>
+                        <h3 class="text-base font-bold text-slate-900 tracking-tight">
+                            Riwayat Izin Keluar
+                        </h3>
                     </div>
-
-                    <Button
-                        label="Ajukan Izin Baru"
-                        icon="pi pi-plus"
-                        size="small"
-                        class="sm:hidden self-start"
-                        @click="openCreateModal"
-                    />
                 </div>
 
                 <!-- Empty State -->
-                <div v-if="myExitPermits.length === 0" class="text-center py-12 text-slate-400 text-xs space-y-3">
-                    <i class="pi pi-inbox text-3xl block text-slate-300" />
+                <div v-if="myExitPermits.length === 0" class="text-center py-12 text-slate-600 text-sm space-y-3">
+                    <i class="pi pi-inbox text-3xl block text-slate-500" aria-hidden="true" />
                     <p>Belum ada riwayat izin keluar kantor yang diajukan.</p>
                     <Button
+                        type="button"
                         label="Mulai Buat Pengajuan Izin"
                         icon="pi pi-plus"
                         size="small"
-                        @click="openCreateModal"
+                        class="!bg-[#005BAC] hover:!bg-[#004280] !border-[#005BAC] !text-white min-h-[44px]"
+                        @click="switchTab('form')"
                     />
                 </div>
 
@@ -683,7 +1042,7 @@ function handleExportCurrentTabPdf() {
                                         placeholder="Cari kode, alasan, tanggal..."
                                         class="w-60"
                                     >
-                                        <template #prefix><i class="pi pi-search text-slate-400" /></template>
+                                        <template #prefix><i class="pi pi-search text-slate-600" aria-hidden="true" /></template>
                                     </InputText>
                                     <Select
                                         v-model="statusFilterMyPermits"
@@ -726,22 +1085,22 @@ function handleExportCurrentTabPdf() {
                                 <Column selectionMode="multiple" headerStyle="width: 3rem" />
                                 <Column field="kode_izin" header="Kode Izin" sortable style="width: 7.5rem">
                                     <template #body="{ data }">
-                                        <span class="font-mono font-bold text-slate-800 text-xs">{{ data.kode_izin }}</span>
+                                        <span class="font-mono font-bold text-slate-800 text-sm">{{ data.kode_izin }}</span>
                                     </template>
                                 </Column>
                                 <Column field="date" header="Tanggal" sortable style="width: 7rem">
                                     <template #body="{ data }">
-                                        <span class="font-mono text-slate-600 text-xs">{{ data.date }}</span>
+                                        <span class="font-mono text-slate-700 text-sm">{{ data.date }}</span>
                                     </template>
                                 </Column>
                                 <Column field="exit_time" header="Jam Rencana" sortable style="width: 9rem">
                                     <template #body="{ data }">
-                                        <div class="font-mono text-slate-700 text-xs">
+                                        <div class="font-mono text-slate-700 text-sm">
                                             <span v-if="data.exit_time !== '00:00'">Keluar: {{ data.exit_time }}</span>
-                                            <span v-if="data.return_time" class="text-slate-500 block text-[11px]">
+                                            <span v-if="data.return_time" class="text-slate-600 block text-xs">
                                                 Kembali: {{ data.return_time }}
                                             </span>
-                                            <span v-else-if="data.exit_time !== '00:00'" class="text-slate-400 block text-[11px]">
+                                            <span v-else-if="data.exit_time !== '00:00'" class="text-slate-600 block text-xs">
                                                 (Langsung Pulang)
                                             </span>
                                         </div>
@@ -749,7 +1108,7 @@ function handleExportCurrentTabPdf() {
                                 </Column>
                                 <Column field="reason" header="Keperluan / Alasan">
                                     <template #body="{ data }">
-                                        <span class="line-clamp-2 text-slate-600 text-xs" :title="data.reason">{{ data.reason }}</span>
+                                        <span class="line-clamp-2 text-slate-700 text-sm" :title="data.reason">{{ data.reason }}</span>
                                     </template>
                                 </Column>
                                 <Column field="approval_status" header="Status" sortable class="text-center" style="width: 7.5rem">
@@ -767,7 +1126,7 @@ function handleExportCurrentTabPdf() {
                                             severity="success"
                                             @click="openTicket(data)"
                                         />
-                                        <span v-else class="text-[11px] text-slate-400 italic">
+                                        <span v-else class="text-xs text-slate-600 italic">
                                             Menunggu persetujuan
                                         </span>
                                     </template>
@@ -784,56 +1143,56 @@ function handleExportCurrentTabPdf() {
                             class="p-4 rounded-2xl bg-slate-50/70 border border-slate-200/90 shadow-2xs space-y-2.5"
                         >
                             <div class="flex items-center justify-between gap-2 border-b border-slate-200/80 pb-2">
-                                <span class="font-mono font-bold text-xs text-slate-900">{{ permit.kode_izin }}</span>
+                                <span class="font-mono font-bold text-sm text-slate-900">{{ permit.kode_izin }}</span>
                                 <span
                                     v-if="permit.approval_status === 0"
-                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200"
+                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200"
                                 >
-                                    <i class="pi pi-clock text-[9px]" />
+                                    <i class="pi pi-clock text-xs" aria-hidden="true" />
                                     <span>Menunggu Approval</span>
                                 </span>
                                 <span
                                     v-else-if="permit.approval_status === 1"
-                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200"
                                 >
-                                    <i class="pi pi-check text-[9px]" />
+                                    <i class="pi pi-check text-xs" aria-hidden="true" />
                                     <span>Disetujui Atasan</span>
                                 </span>
                                 <span
                                     v-else-if="permit.approval_status === 2"
-                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200"
+                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200"
                                 >
-                                    <i class="pi pi-times text-[9px]" />
+                                    <i class="pi pi-times text-xs" aria-hidden="true" />
                                     <span>Ditolak</span>
                                 </span>
                                 <span
                                     v-else-if="permit.approval_status === 3"
-                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200"
+                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200"
                                 >
-                                    <i class="pi pi-external-link text-[9px]" />
+                                    <i class="pi pi-external-link text-xs" aria-hidden="true" />
                                     <span>Di Luar Pabrik</span>
                                 </span>
                                 <span
                                     v-else
-                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-800"
+                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-800"
                                 >
-                                    <i class="pi pi-check-circle text-[9px]" />
+                                    <i class="pi pi-check-circle text-xs" aria-hidden="true" />
                                     <span>Selesai</span>
                                 </span>
                             </div>
 
-                            <div class="space-y-1 text-xs">
+                            <div class="space-y-1 text-sm">
                                 <div class="flex items-center gap-2 text-slate-700">
-                                    <i class="pi pi-calendar text-slate-400 text-[11px]" />
+                                    <i class="pi pi-calendar text-slate-600 text-xs" aria-hidden="true" />
                                     <span class="font-mono font-bold">{{ permit.date }}</span>
-                                    <span>&bull;</span>
+                                    <span aria-hidden="true">&bull;</span>
                                     <span class="font-mono text-[#005BAC] font-semibold">
                                         {{ permit.exit_time !== '00:00' ? permit.exit_time : '' }}
                                         {{ permit.return_time ? 's/d ' + permit.return_time : (permit.exit_time !== '00:00' ? '(Pulang)' : '') }}
                                     </span>
                                 </div>
-                                <p class="text-slate-600 italic text-[11px] leading-relaxed pt-0.5">
-                                    "{{ permit.reason }}"
+                                <p class="text-slate-700 text-sm leading-relaxed pt-0.5">
+                                    {{ permit.reason }}
                                 </p>
                             </div>
 
@@ -841,11 +1200,11 @@ function handleExportCurrentTabPdf() {
                             <div v-if="[1, 3, 4].includes(permit.approval_status)" class="pt-1">
                                 <button
                                     type="button"
-                                    class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                                    class="w-full py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
                                     @click="openTicket(permit)"
                                 >
-                                    <i class="pi pi-qrcode text-sm" />
-                                    <span>Buka Tiket QR Gate Pass (Satpam)</span>
+                                    <i class="pi pi-qrcode text-sm" aria-hidden="true" />
+                                    <span>Buka Tiket QR Satpam</span>
                                 </button>
                             </div>
                         </div>
@@ -854,31 +1213,30 @@ function handleExportCurrentTabPdf() {
             </div>
         </div>
 
-        <!-- ================= VIEW 2: TAB PERSETUJUAN ATASAN (APPROVAL BAWAHAN) ================= -->
-        <div v-if="isSupervisor" v-show="activeTab === 'approval'" class="space-y-4">
-            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-6 space-y-4">
+        <!-- ================= VIEW 3: TAB PERSETUJUAN ATASAN (APPROVAL BAWAHAN) ================= -->
+        <div
+            v-if="isSupervisor"
+            id="panel-approval"
+            role="tabpanel"
+            aria-labelledby="tab-approval"
+            v-show="activeTab === 'approval'"
+            class="space-y-4"
+        >
+            <div class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-[#005BAC] shadow-sm p-4 sm:p-6 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
                     <div class="flex items-center gap-2.5">
                         <div class="size-8 rounded-xl bg-blue-50 text-[#005BAC] flex items-center justify-center shrink-0">
-                            <i class="pi pi-check-square text-base" />
+                            <i class="pi pi-check-square text-base" aria-hidden="true" />
                         </div>
-                        <div>
-                            <h3 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
-                                Pusat Persetujuan Izin Bawahan
-                            </h3>
-                            <p class="text-xs text-slate-500">
-                                Sebagai atasan langsung, tinjau dan berikan persetujuan atas permohonan staf Anda.
-                            </p>
-                        </div>
-                    </div>
-                    <div v-if="subordinatePendingCount > 0" class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold self-start sm:self-auto">
-                        {{ subordinatePendingCount }} Izin Menunggu Persetujuan
+                        <h3 class="text-base font-bold text-slate-900 tracking-tight">
+                            Persetujuan Izin Bawahan
+                        </h3>
                     </div>
                 </div>
 
                 <!-- Empty State Subordinate -->
-                <div v-if="subordinatePermits.length === 0" class="text-center py-12 text-slate-400 text-xs">
-                    <i class="pi pi-inbox text-3xl mb-2 block text-slate-300" />
+                <div v-if="subordinatePermits.length === 0" class="text-center py-12 text-slate-600 text-sm">
+                    <i class="pi pi-inbox text-3xl mb-2 block text-slate-500" aria-hidden="true" />
                     <span>Belum ada pengajuan izin keluar dari bawahan kerja Anda.</span>
                 </div>
 
@@ -893,7 +1251,7 @@ function handleExportCurrentTabPdf() {
                                         placeholder="Cari kode, NIP, nama..."
                                         class="w-60"
                                     >
-                                        <template #prefix><i class="pi pi-search text-slate-400" /></template>
+                                        <template #prefix><i class="pi pi-search text-slate-600" aria-hidden="true" /></template>
                                     </InputText>
                                     <Select
                                         v-model="statusFilterSubordinate"
@@ -936,28 +1294,28 @@ function handleExportCurrentTabPdf() {
                                 <Column selectionMode="multiple" headerStyle="width: 3rem" />
                                 <Column field="kode_izin" header="Kode Izin" sortable style="width: 7.5rem">
                                     <template #body="{ data }">
-                                        <span class="font-mono font-bold text-slate-800 text-xs">{{ data.kode_izin }}</span>
+                                        <span class="font-mono font-bold text-slate-800 text-sm">{{ data.kode_izin }}</span>
                                     </template>
                                 </Column>
                                 <Column field="nama_pegawai" header="Pegawai / Bawahan" sortable>
                                     <template #body="{ data }">
-                                        <div class="font-bold text-slate-900 text-xs">{{ data.nama_pegawai }}</div>
-                                        <div class="text-[11px] text-slate-500 font-mono">
+                                        <div class="font-bold text-slate-900 text-sm">{{ data.nama_pegawai }}</div>
+                                        <div class="text-xs text-slate-600 font-mono">
                                             {{ data.nip }} &bull; {{ data.bagian }}
                                         </div>
                                     </template>
                                 </Column>
                                 <Column field="date" header="Tanggal &amp; Waktu" sortable style="width: 9.5rem">
                                     <template #body="{ data }">
-                                        <div class="font-mono text-slate-700 text-xs">{{ data.date }}</div>
-                                        <div class="text-[11px] text-slate-500 font-mono">
+                                        <div class="font-mono text-slate-700 text-sm">{{ data.date }}</div>
+                                        <div class="text-xs text-slate-600 font-mono">
                                             {{ data.exit_time }} s/d {{ data.return_time || 'Pulang' }}
                                         </div>
                                     </template>
                                 </Column>
                                 <Column field="reason" header="Keperluan">
                                     <template #body="{ data }">
-                                        <p class="line-clamp-2 text-slate-600 text-xs" :title="data.reason">{{ data.reason }}</p>
+                                        <p class="line-clamp-2 text-slate-700 text-sm" :title="data.reason">{{ data.reason }}</p>
                                     </template>
                                 </Column>
                                 <Column field="approval_status" header="Status" sortable class="text-center" style="width: 7.5rem">
@@ -984,7 +1342,7 @@ function handleExportCurrentTabPdf() {
                                                 @click="openApprovalModal(data, 2)"
                                             />
                                         </div>
-                                        <span v-else class="text-xs text-slate-400">
+                                        <span v-else class="text-xs text-slate-600">
                                             Selesai Ditinjau
                                         </span>
                                     </template>
@@ -1002,42 +1360,42 @@ function handleExportCurrentTabPdf() {
                         >
                             <div class="flex items-start justify-between gap-2 border-b border-slate-200/80 pb-2">
                                 <div>
-                                    <div class="font-bold text-xs text-slate-900">{{ item.nama_pegawai }}</div>
-                                    <div class="text-[11px] text-slate-500 font-mono">{{ item.nip }} &bull; {{ item.bagian }}</div>
+                                    <div class="font-bold text-sm text-slate-900">{{ item.nama_pegawai }}</div>
+                                    <div class="text-xs text-slate-600 font-mono">{{ item.nip }} &bull; {{ item.bagian }}</div>
                                 </div>
                                 <span
                                     v-if="item.approval_status === 0"
-                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0"
+                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 shrink-0"
                                 >
-                                    <i class="pi pi-clock text-[9px]" />
+                                    <i class="pi pi-clock text-xs" aria-hidden="true" />
                                     <span>Menunggu</span>
                                 </span>
                                 <span
                                     v-else-if="item.approval_status === 1"
-                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0"
+                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0"
                                 >
-                                    <i class="pi pi-check text-[9px]" />
+                                    <i class="pi pi-check text-xs" aria-hidden="true" />
                                     <span>Disetujui</span>
                                 </span>
                                 <span
                                     v-else
-                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700 shrink-0"
+                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-800 shrink-0"
                                 >
                                     <span>Diproses</span>
                                 </span>
                             </div>
 
-                            <div class="space-y-1 text-xs">
+                            <div class="space-y-1 text-sm">
                                 <div class="flex items-center gap-2 text-slate-700">
-                                    <i class="pi pi-calendar text-slate-400 text-[11px]" />
+                                    <i class="pi pi-calendar text-slate-600 text-xs" aria-hidden="true" />
                                     <span class="font-mono font-bold">{{ item.date }}</span>
-                                    <span>&bull;</span>
+                                    <span aria-hidden="true">&bull;</span>
                                     <span class="font-mono text-[#005BAC] font-semibold">
                                         {{ item.exit_time }} s/d {{ item.return_time || 'Pulang' }}
                                     </span>
                                 </div>
-                                <p class="text-slate-600 italic text-[11px] leading-relaxed pt-0.5">
-                                    "{{ item.reason }}"
+                                <p class="text-slate-700 text-sm leading-relaxed pt-0.5">
+                                    {{ item.reason }}
                                 </p>
                             </div>
 
@@ -1045,307 +1403,23 @@ function handleExportCurrentTabPdf() {
                             <div v-if="item.approval_status === 0" class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200/70">
                                 <button
                                     type="button"
-                                    class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                                    class="py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                                     @click="openApprovalModal(item, 1)"
                                 >
-                                    <i class="pi pi-check text-xs" />
+                                    <i class="pi pi-check text-xs" aria-hidden="true" />
                                     <span>Setujui Izin</span>
                                 </button>
                                 <button
                                     type="button"
-                                    class="py-2.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 active:bg-rose-200 text-rose-700 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                                    class="py-2.5 min-h-[44px] rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 active:bg-rose-200 text-rose-700 font-bold text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                                     @click="openApprovalModal(item, 2)"
                                 >
-                                    <i class="pi pi-times text-xs" />
+                                    <i class="pi pi-times text-xs" aria-hidden="true" />
                                     <span>Tolak Izin</span>
                                 </button>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= MODAL FORMULIR PENGAJUAN IZIN KELUAR ================= -->
-        <div
-            v-if="showCreateModal"
-            class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto cursor-pointer"
-            @click.self="closeCreateModal"
-        >
-            <div class="bg-white rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 relative my-auto cursor-default">
-                <!-- Header Modal Form -->
-                <div class="px-5 sm:px-6 py-4 bg-gradient-to-r from-[#005BAC] to-[#004280] text-white flex items-center justify-between shrink-0">
-                    <div class="flex items-center gap-3">
-                        <div class="size-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
-                            <i class="pi pi-file-edit text-white text-lg" />
-                        </div>
-                        <div>
-                            <h2 class="font-bold text-sm sm:text-base tracking-tight text-white">
-                                Formulir Permohonan Izin Keluar
-                            </h2>
-                            <p class="text-[11px] text-blue-100">
-                                Lengkapi rincian izin keluar kantor Kimia Farma Plant Banjaran
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Tombol Silang (X) -->
-                    <button
-                        type="button"
-                        class="size-9 rounded-full bg-white/20 hover:bg-white/30 active:bg-white/40 text-white flex items-center justify-center cursor-pointer transition-all shrink-0"
-                        title="Tutup Formulir"
-                        @click="closeCreateModal"
-                    >
-                        <i class="pi pi-times text-sm font-bold" />
-                    </button>
-                </div>
-
-                <!-- Body Modal Form (Scrollable) -->
-                <form id="exitPermitForm" @submit.prevent="submitForm" class="p-4 sm:p-6 space-y-5 text-xs sm:text-sm overflow-y-auto flex-1 overscroll-contain">
-                    <!-- Error Summary -->
-                    <div
-                        v-if="Object.keys(form.errors).length > 0"
-                        class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm space-y-1"
-                    >
-                        <div class="font-bold flex items-center gap-2 text-rose-900">
-                            <i class="pi pi-exclamation-triangle" />
-                            <span>Mohon Perbaiki Isian Formulir:</span>
-                        </div>
-                        <ul class="list-disc list-inside space-y-0.5 text-rose-700 pl-1">
-                            <li v-for="(errMsg, errField) in form.errors" :key="errField">{{ errMsg }}</li>
-                        </ul>
-                    </div>
-
-                    <!-- 1. Identitas Pemohon -->
-                    <div class="space-y-1.5">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                            Data Pegawai Pemohon
-                        </label>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                            <div>
-                                <span class="text-[10px] uppercase font-bold text-slate-400 block">NPP / NIP</span>
-                                <span class="text-xs sm:text-sm font-bold font-mono text-slate-800">{{ authEmployee.nip }}</span>
-                            </div>
-                            <div>
-                                <span class="text-[10px] uppercase font-bold text-slate-400 block">Nama Lengkap</span>
-                                <span class="text-xs sm:text-sm font-bold text-slate-800">{{ authEmployee.name }}</span>
-                            </div>
-                            <div>
-                                <span class="text-[10px] uppercase font-bold text-slate-400 block">Bagian / Unit</span>
-                                <span class="text-xs text-slate-700 truncate block">{{ authEmployee.division }}</span>
-                            </div>
-                            <div>
-                                <span class="text-[10px] uppercase font-bold text-slate-400 block">Jabatan</span>
-                                <span class="text-xs text-slate-700 truncate block">{{ authEmployee.position }}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 2. Atasan Langsung yang Menyetujui (Otomatis Terdeteksi Seperti ESDM Lama) -->
-                    <div class="space-y-1.5">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                            Atasan Langsung yang Menyetujui
-                        </label>
-                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div class="flex items-center gap-3">
-                                <div class="size-10 rounded-xl bg-blue-100/80 text-[#005BAC] flex items-center justify-center shrink-0">
-                                    <i class="pi pi-user-check text-lg" />
-                                </div>
-                                <div class="space-y-0.5">
-                                    <div class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                                        <span>{{ form.atasan_nama }}</span>
-                                        <span class="font-mono text-[11px] font-normal text-slate-500">({{ form.atasan_nip }})</span>
-                                    </div>
-                                    <p class="text-[11px] text-slate-500">
-                                        Izin keluar Anda akan diteruskan secara otomatis ke atasan langsung di atas untuk approval.
-                                    </p>
-                                </div>
-                            </div>
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold shrink-0 self-start sm:self-auto">
-                                <i class="pi pi-check text-[9px]" />
-                                <span>Atasan Terverifikasi</span>
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- 3. Pilihan Tipe Izin Keluar -->
-                    <div class="space-y-2">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                            Pilih Tipe Izin Keluar <span class="text-rose-500">*</span>
-                        </label>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <!-- Tipe Keluar Sementara -->
-                            <label
-                                for="type_keluar_tengah"
-                                class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all select-none"
-                                :class="form.type === 'keluar_tengah'
-                                    ? 'bg-blue-50/70 border-[#005BAC] ring-1 ring-[#005BAC] shadow-xs'
-                                    : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50'"
-                            >
-                                <RadioButton
-                                    v-model="form.type"
-                                    inputId="type_keluar_tengah"
-                                    value="keluar_tengah"
-                                    class="mt-0.5"
-                                />
-                                <div class="space-y-0.5">
-                                    <p class="text-xs sm:text-sm font-bold text-slate-800">
-                                        Izin Keluar Sementara (Jam Kerja)
-                                    </p>
-                                    <p class="text-[11px] text-slate-500 leading-relaxed">
-                                        Sudah di kantor/pabrik, lalu keluar sementara untuk dinas/pribadi. Perlu scan keluar & scan kembali di pos satpam.
-                                    </p>
-                                </div>
-                            </label>
-
-                            <!-- Tipe Datang Terlambat -->
-                            <label
-                                for="type_datang_terlambat"
-                                class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all select-none"
-                                :class="form.type === 'datang_terlambat'
-                                    ? 'bg-blue-50/70 border-[#005BAC] ring-1 ring-[#005BAC] shadow-xs'
-                                    : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50'"
-                            >
-                                <RadioButton
-                                    v-model="form.type"
-                                    inputId="type_datang_terlambat"
-                                    value="datang_terlambat"
-                                    class="mt-0.5"
-                                />
-                                <div class="space-y-0.5">
-                                    <p class="text-xs sm:text-sm font-bold text-slate-800">
-                                        Izin Datang Terlambat
-                                    </p>
-                                    <p class="text-[11px] text-slate-500 leading-relaxed">
-                                        Keperluan mendesak pagi hari sehingga masuk lebih lambat dari shift normal. Scan dilakukan saat tiba di pos satpam.
-                                    </p>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- 4. Tanggal & Jam Menggunakan Komponen Template PrimeVue (/forms) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-                        <!-- Tanggal Izin (PrimeVue DatePicker dengan IftaLabel) -->
-                        <div>
-                            <IftaLabel class="w-full">
-                                <DatePicker
-                                    id="date"
-                                    inputId="date"
-                                    v-model="selectedDate"
-                                    class="w-full"
-                                    dateFormat="dd/mm/yy"
-                                    :minDate="minDateObj"
-                                    showIcon
-                                    :invalid="!!form.errors.date"
-                                />
-                                <label for="date">Tanggal Izin *</label>
-                            </IftaLabel>
-                            <small v-if="form.errors.date" class="text-red-500 block mt-1">{{ form.errors.date }}</small>
-                        </div>
-
-                        <!-- Keluar Tengah (Jam Keluar) -->
-                        <div v-if="form.type === 'keluar_tengah'">
-                            <IftaLabel class="w-full">
-                                <InputText
-                                    id="exit_time"
-                                    v-model="form.exit_time"
-                                    type="time"
-                                    class="w-full"
-                                    :invalid="!!form.errors.exit_time"
-                                />
-                                <label for="exit_time">Jam Rencana Keluar *</label>
-                            </IftaLabel>
-                            <small v-if="form.errors.exit_time" class="text-red-500 block mt-1">{{ form.errors.exit_time }}</small>
-                        </div>
-
-                        <!-- Keluar Tengah (Jam Kembali) -->
-                        <div v-if="form.type === 'keluar_tengah'">
-                            <IftaLabel class="w-full">
-                                <InputText
-                                    id="return_time"
-                                    v-model="form.return_time"
-                                    type="time"
-                                    class="w-full"
-                                    :disabled="!form.is_returning"
-                                    :invalid="!!form.errors.return_time"
-                                />
-                                <label for="return_time">Jam Rencana Kembali</label>
-                            </IftaLabel>
-                            <small v-if="form.errors.return_time" class="text-red-500 block mt-1">{{ form.errors.return_time }}</small>
-                        </div>
-
-                        <!-- Datang Terlambat (Jam Rencana Tiba) -->
-                        <div v-if="form.type === 'datang_terlambat'" class="sm:col-span-2">
-                            <IftaLabel class="w-full">
-                                <InputText
-                                    id="return_time_late"
-                                    v-model="form.return_time"
-                                    type="time"
-                                    class="w-full"
-                                    :invalid="!!form.errors.return_time"
-                                />
-                                <label for="return_time_late">Jam Rencana Tiba / Masuk Kerja *</label>
-                            </IftaLabel>
-                            <small v-if="form.errors.return_time" class="text-red-500 block mt-1">{{ form.errors.return_time }}</small>
-                            <span class="text-[11px] text-slate-500 block mt-1">Perkiraan waktu tiba di pos satpam KFPB.</span>
-                        </div>
-                    </div>
-
-                    <!-- Kembali ke Kantor? (Khusus Keluar Tengah) -->
-                    <div v-if="form.type === 'keluar_tengah'" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div>
-                            <span class="text-xs font-bold text-slate-800 block">Kembali lagi ke pabrik hari ini?</span>
-                            <span class="text-[11px] text-slate-500 block">Pilih "Tidak" jika Anda langsung pulang dan tidak kembali lagi.</span>
-                        </div>
-                        <div class="flex items-center gap-4">
-                            <div class="flex items-center gap-2">
-                                <RadioButton v-model="form.is_returning" inputId="returning_yes" :value="true" />
-                                <label for="returning_yes" class="text-xs font-semibold text-slate-700 cursor-pointer">Ya, Kembali</label>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <RadioButton v-model="form.is_returning" inputId="returning_no" :value="false" />
-                                <label for="returning_no" class="text-xs font-semibold text-slate-700 cursor-pointer">Tidak (Langsung Pulang)</label>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 5. Alasan / Keperluan (PrimeVue Textarea dengan IftaLabel) -->
-                    <div class="space-y-1">
-                        <IftaLabel class="w-full">
-                            <Textarea
-                                id="reason"
-                                v-model="form.reason"
-                                rows="3"
-                                class="w-full"
-                                :invalid="!!form.errors.reason"
-                                placeholder=" "
-                            />
-                            <label for="reason">Alasan / Keperluan Izin Keluar *</label>
-                        </IftaLabel>
-                        <small v-if="form.errors.reason" class="text-red-500 block mt-1">{{ form.errors.reason }}</small>
-                    </div>
-                </form>
-
-                <!-- Footer Modal Form (Menggunakan PrimeVue Button) -->
-                <div class="p-3.5 sm:p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2 shrink-0">
-                    <Button
-                        label="Batal"
-                        icon="pi pi-times"
-                        severity="secondary"
-                        outlined
-                        size="small"
-                        @click="closeCreateModal"
-                    />
-                    <Button
-                        label="Kirim Pengajuan ke Atasan"
-                        icon="pi pi-send"
-                        type="submit"
-                        form="exitPermitForm"
-                        :disabled="form.processing"
-                        :loading="form.processing"
-                        size="small"
-                    />
                 </div>
             </div>
         </div>
@@ -1364,14 +1438,14 @@ function handleExportCurrentTabPdf() {
                             class="size-10 sm:size-11 rounded-2xl flex items-center justify-center shrink-0"
                             :class="approvalDialog.status === 1 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'"
                         >
-                            <i :class="approvalDialog.status === 1 ? 'pi pi-check-circle text-lg sm:text-xl' : 'pi pi-times-circle text-lg sm:text-xl'" />
+                            <i :class="approvalDialog.status === 1 ? 'pi pi-check-circle text-lg sm:text-xl' : 'pi pi-times-circle text-lg sm:text-xl'" aria-hidden="true" />
                         </div>
                         <div class="space-y-0.5">
-                            <h3 class="text-sm sm:text-base font-bold text-slate-900">
+                            <h3 class="text-base font-bold text-slate-900">
                                 {{ approvalDialog.status === 1 ? 'Setujui Izin Keluar?' : 'Tolak Izin Keluar?' }}
                             </h3>
-                            <p class="text-[11px] sm:text-xs text-slate-500 leading-tight">
-                                Konfirmasi keputusan persetujuan atas pengajuan izin keluar bawahan:
+                            <p class="text-xs text-slate-600 leading-tight">
+                                Konfirmasi keputusan izin keluar bawahan:
                             </p>
                         </div>
                     </div>
@@ -1379,30 +1453,31 @@ function handleExportCurrentTabPdf() {
                     <!-- Tombol Silang (X) Cepat Tutup -->
                     <button
                         type="button"
-                        class="size-8 rounded-full bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                        aria-label="Tutup dialog persetujuan"
+                        class="size-11 min-w-[44px] min-h-[44px] rounded-full bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer transition-colors shrink-0"
                         title="Tutup Modal"
                         @click="closeApprovalModal"
                     >
-                        <i class="pi pi-times text-xs" />
+                        <i class="pi pi-times text-xs" aria-hidden="true" />
                     </button>
                 </div>
 
                 <!-- Body Modal Approval (Scrollable jika layar HP pendek) -->
-                <div class="p-4 sm:p-5 space-y-3.5 text-xs overflow-y-auto flex-1 overscroll-contain">
+                <div class="p-4 sm:p-5 space-y-3.5 text-sm overflow-y-auto flex-1 overscroll-contain">
                     <!-- Info Rinci Pemohon -->
-                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1.5 text-xs">
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1.5 text-sm">
                         <div class="flex justify-between items-start gap-2">
-                            <span class="text-slate-400 shrink-0">Pegawai:</span>
-                            <span class="font-bold text-slate-800 text-right">{{ approvalDialog.permit.nama_pegawai }} ({{ approvalDialog.permit.nip }})</span>
+                            <span class="text-slate-600 shrink-0">Pegawai:</span>
+                            <span class="font-bold text-slate-900 text-right">{{ approvalDialog.permit.nama_pegawai }} ({{ approvalDialog.permit.nip }})</span>
                         </div>
                         <div class="flex justify-between items-start gap-2">
-                            <span class="text-slate-400 shrink-0">Waktu Izin:</span>
+                            <span class="text-slate-600 shrink-0">Waktu Izin:</span>
                             <span class="font-mono font-semibold text-slate-800 text-right">
                                 {{ approvalDialog.permit.date }} &bull; {{ approvalDialog.permit.exit_time }} s/d {{ approvalDialog.permit.return_time || 'Pulang' }}
                             </span>
                         </div>
-                        <div class="pt-1.5 border-t border-slate-200 text-slate-600 italic">
-                            "{{ approvalDialog.permit.reason }}"
+                        <div class="pt-1.5 border-t border-slate-200 text-slate-700">
+                            {{ approvalDialog.permit.reason }}
                         </div>
                     </div>
 
@@ -1412,7 +1487,7 @@ function handleExportCurrentTabPdf() {
                             <InputText
                                 id="approval_notes"
                                 v-model="approvalDialog.notes"
-                                class="w-full text-xs"
+                                class="w-full text-sm"
                                 placeholder=" "
                             />
                             <label for="approval_notes">Pesan / Catatan Atasan (Opsional)</label>
@@ -1428,6 +1503,7 @@ function handleExportCurrentTabPdf() {
                         severity="secondary"
                         outlined
                         size="small"
+                        class="min-h-[44px]"
                         :disabled="approvalDialog.processing"
                         @click="closeApprovalModal"
                     />
@@ -1436,6 +1512,7 @@ function handleExportCurrentTabPdf() {
                         :icon="approvalDialog.status === 1 ? 'pi pi-check' : 'pi pi-times'"
                         :severity="approvalDialog.status === 1 ? 'success' : 'danger'"
                         size="small"
+                        class="min-h-[44px]"
                         :disabled="approvalDialog.processing"
                         :loading="approvalDialog.processing"
                         @click="handleSupervisorApproval"
@@ -1452,73 +1529,73 @@ function handleExportCurrentTabPdf() {
         >
             <div class="bg-white rounded-2xl sm:rounded-3xl max-w-sm w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 relative my-auto cursor-default">
                 <!-- Header Tiket BUMN -->
-                <div class="bg-gradient-to-r from-[#005BAC] to-[#004785] p-4 sm:p-5 text-white text-center relative shrink-0">
+                <div class="bg-[#005BAC] p-4 sm:p-5 text-white text-center relative shrink-0">
                     <button
                         type="button"
-                        class="absolute top-3.5 right-3.5 size-9 sm:size-10 rounded-full bg-white/20 hover:bg-white/30 active:bg-white/40 text-white flex items-center justify-center cursor-pointer transition-all z-20"
+                        class="absolute top-3 right-3 size-11 min-w-[44px] min-h-[44px] rounded-full bg-white/20 hover:bg-white/30 active:bg-white/40 text-white flex items-center justify-center cursor-pointer transition-all z-20"
                         title="Tutup Tiket"
                         aria-label="Tutup Tiket"
                         @click="closeTicketModal"
                     >
-                        <i class="pi pi-times text-sm font-bold" />
+                        <i class="pi pi-times text-sm font-bold" aria-hidden="true" />
                     </button>
-                    <div class="text-[10px] tracking-widest uppercase font-mono opacity-80 mb-0.5">Kimia Farma Plant Banjaran</div>
-                    <h3 class="text-sm sm:text-base font-bold tracking-tight">TIKET GATE PASS DIGITAL</h3>
-                    <div class="text-[11px] font-mono mt-1 px-2.5 py-0.5 rounded-full bg-white/20 inline-block font-bold">
+                    <div class="text-xs text-blue-100 mb-0.5">Kimia Farma Plant Banjaran</div>
+                    <h3 class="text-base font-bold tracking-tight">Tiket Gate Pass Digital</h3>
+                    <div class="text-xs font-mono mt-1 px-2.5 py-0.5 rounded-full bg-white/20 inline-block font-bold">
                         {{ activeTicket.kode_izin }}
                     </div>
                 </div>
 
                 <!-- Badan Tiket (Scrollable di HP kecil agar tombol tutup selalu bisa dicapai) -->
-                <div class="p-4 sm:p-5 space-y-3.5 text-xs overflow-y-auto flex-1 overscroll-contain">
+                <div class="p-4 sm:p-5 space-y-3.5 text-sm overflow-y-auto flex-1 overscroll-contain">
                     <!-- Status Stempel -->
                     <div class="text-center">
                         <span
                             v-if="[1, 3, 4].includes(activeTicket.approval_status)"
                             class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300"
                         >
-                            <i class="pi pi-check-circle" />
-                            <span>IZIN DISETUJUI ATASAN</span>
+                            <i class="pi pi-check-circle" aria-hidden="true" />
+                            <span>Izin Disetujui Atasan</span>
                         </span>
                         <span
                             v-else-if="activeTicket.approval_status === 0"
                             class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300"
                         >
-                            <i class="pi pi-clock" />
-                            <span>MENUNGGU PERSETUJUAN</span>
+                            <i class="pi pi-clock" aria-hidden="true" />
+                            <span>Menunggu Persetujuan</span>
                         </span>
                         <span
                             v-else
                             class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300"
                         >
-                            <i class="pi pi-times-circle" />
-                            <span>PENGAJUAN DITOLAK</span>
+                            <i class="pi pi-times-circle" aria-hidden="true" />
+                            <span>Pengajuan Ditolak</span>
                         </span>
                     </div>
 
                     <!-- Informasi Rinci Pegawai -->
                     <div class="border border-dashed border-slate-200 rounded-2xl p-3.5 sm:p-4 bg-slate-50/70 space-y-2">
                         <div class="flex justify-between items-start gap-2">
-                            <span class="text-slate-400 shrink-0">Nama Pegawai:</span>
+                            <span class="text-slate-600 shrink-0">Nama Pegawai:</span>
                             <span class="font-bold text-slate-900 text-right">{{ authEmployee.name }}</span>
                         </div>
                         <div class="flex justify-between items-start gap-2">
-                            <span class="text-slate-400 shrink-0">NIP / Unit:</span>
+                            <span class="text-slate-600 shrink-0">NIP / Unit:</span>
                             <span class="font-mono text-slate-800 font-semibold text-right">{{ authEmployee.nip }} ({{ authEmployee.division }})</span>
                         </div>
                         <div class="flex justify-between items-start gap-2">
-                            <span class="text-slate-400 shrink-0">Tanggal Izin:</span>
+                            <span class="text-slate-600 shrink-0">Tanggal Izin:</span>
                             <span class="font-mono font-bold text-slate-900">{{ activeTicket.date }}</span>
                         </div>
                         <div class="flex justify-between items-start gap-2">
-                            <span class="text-slate-400 shrink-0">Waktu Rencana:</span>
+                            <span class="text-slate-600 shrink-0">Waktu Rencana:</span>
                             <span class="font-mono font-bold text-[#005BAC]">
                                 {{ activeTicket.exit_time }} s/d {{ activeTicket.return_time || 'Selesai Pulang' }}
                             </span>
                         </div>
                         <div class="pt-2 border-t border-slate-200">
-                            <span class="text-[10px] text-slate-400 block mb-0.5">Keperluan:</span>
-                            <p class="text-slate-700 italic font-sans leading-relaxed">{{ activeTicket.reason }}</p>
+                            <span class="text-xs text-slate-600 block mb-0.5">Keperluan:</span>
+                            <p class="text-slate-700 font-sans leading-relaxed">{{ activeTicket.reason }}</p>
                         </div>
                     </div>
 
@@ -1526,27 +1603,27 @@ function handleExportCurrentTabPdf() {
                     <div class="text-center pt-1">
                         <div class="size-44 sm:size-48 mx-auto border-2 border-slate-300 rounded-2xl p-2.5 flex flex-col items-center justify-center bg-white shadow-inner overflow-hidden">
                             <div v-if="qrSvgHtml" v-html="qrSvgHtml" class="flex items-center justify-center size-full [&>svg]:w-full [&>svg]:h-full [&>svg]:block" />
-                            <div v-else class="text-slate-400 text-xs">Memuat QR Code...</div>
+                            <div v-else class="text-slate-600 text-xs">Memuat QR Code...</div>
                         </div>
-                        <span class="text-xs font-mono font-bold text-slate-800 mt-2 block tracking-wider">
+                        <span class="text-sm font-mono font-bold text-slate-900 mt-2 block tracking-wider">
                             {{ activeTicket.kode_izin }}
                         </span>
 
                         <!-- Indikator Status Polling Real-time (Fitur Otomatisasi Seperti ESDM Lama) -->
-                        <div v-if="isTicketScannedSuccess" class="mt-2.5 p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 flex items-center justify-center gap-2 text-xs text-emerald-800 font-bold animate-pulse">
-                            <i class="pi pi-check-circle text-base text-emerald-600 shrink-0" />
+                        <div v-if="isTicketScannedSuccess" class="mt-2.5 p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 flex items-center justify-center gap-2 text-sm text-emerald-900 font-bold">
+                            <i class="pi pi-check-circle text-base text-emerald-700 shrink-0" aria-hidden="true" />
                             <span>{{ ticketScanMessage || 'Berhasil discan oleh Satpam! Memperbarui status...' }}</span>
                         </div>
-                        <div v-else class="mt-2.5 p-2 rounded-xl bg-blue-50/90 border border-blue-200 flex items-center justify-center gap-2 text-[11px] text-[#005BAC]">
+                        <div v-else class="mt-2.5 p-2 rounded-xl bg-blue-50/90 border border-blue-200 flex items-center justify-center gap-2 text-xs text-[#005BAC]">
                             <span class="relative flex size-2 shrink-0">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                                <span class="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                                 <span class="relative inline-flex rounded-full size-2 bg-[#005BAC]"></span>
                             </span>
                             <span class="font-medium">Menunggu pemindaian oleh Petugas Pos Satpam...</span>
                         </div>
 
-                        <span class="text-[10px] text-slate-400 mt-1.5 block leading-tight">
-                            Tunjukkan QR code ini kepada petugas keamanan di Pos Satpam saat keluar maupun kembali.
+                        <span class="text-xs text-slate-600 mt-2 block leading-snug">
+                            Tunjukkan QR ini ke petugas Pos Satpam saat keluar dan kembali.
                         </span>
                     </div>
                 </div>
@@ -1555,10 +1632,10 @@ function handleExportCurrentTabPdf() {
                 <div class="p-3.5 sm:p-4 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
                     <button
                         type="button"
-                        class="w-full py-2.5 sm:py-3 rounded-xl bg-slate-800 hover:bg-slate-900 active:bg-slate-950 text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer shadow-sm flex items-center justify-center gap-2"
+                        class="w-full py-2.5 sm:py-3 min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-900 active:bg-slate-950 text-white font-semibold text-sm transition-colors cursor-pointer shadow-sm flex items-center justify-center gap-2"
                         @click="closeTicketModal"
                     >
-                        <i class="pi pi-times text-xs" />
+                        <i class="pi pi-times text-xs" aria-hidden="true" />
                         <span>Tutup Tiket</span>
                     </button>
                 </div>

@@ -317,28 +317,28 @@ function submitScan(customCode = null) {
         <!-- ================= TOP HEADER BREADCRUMB & TITLE ================= -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
             <div class="space-y-1">
-                <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
-                    <span class="text-slate-400">Pos Keamanan (Satpam)</span>
-                    <span>/</span>
+                <div class="flex items-center gap-2 text-xs font-medium text-slate-600">
+                    <span>Pos Keamanan (Satpam)</span>
+                    <span aria-hidden="true">/</span>
                     <span class="text-slate-800 font-semibold">Scanner QR Izin Keluar</span>
                 </div>
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                    <i class="pi pi-qrcode text-emerald-600" />
+                    <i class="pi pi-qrcode text-emerald-600" aria-hidden="true" />
                     <span>Scanner Gate Pass Pos Satpam</span>
                 </h1>
-                <p class="text-xs sm:text-sm text-slate-500">
-                    Pencatatan real-time waktu keluar dan kembali pegawai di gerbang pos keamanan PT Kimia Farma Plant Banjaran.
+                <p class="text-sm text-slate-600">
+                    Pencatatan jam keluar dan kembali pegawai di Pos Satpam KFPB.
                 </p>
             </div>
 
             <!-- Petugas Info -->
             <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 shrink-0 self-start sm:self-auto">
                 <div class="size-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
-                    <i class="pi pi-shield" />
+                    <i class="pi pi-shield" aria-hidden="true" />
                 </div>
-                <div class="text-xs">
+                <div class="text-sm">
                     <span class="font-bold text-slate-800 block">{{ guardInfo.name }}</span>
-                    <span class="font-mono text-slate-500 text-[11px] block">{{ guardInfo.username }} &bull; Pos Gerbang</span>
+                    <span class="font-mono text-slate-600 text-xs block">{{ guardInfo.username }} &bull; Pos Gerbang</span>
                 </div>
             </div>
         </div>
@@ -350,14 +350,14 @@ function submitScan(customCode = null) {
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3 gap-2">
                     <div class="flex items-center gap-2.5">
                         <div class="size-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                            <i class="pi pi-camera text-base" />
+                            <i class="pi pi-camera text-base" aria-hidden="true" />
                         </div>
                         <div>
-                            <h2 class="text-sm sm:text-base font-bold text-slate-900">
+                            <h2 class="text-base font-bold text-slate-900">
                                 Pindai Tiket Izin Keluar
                             </h2>
-                            <p class="text-xs text-slate-500">
-                                Scan via kamera live, barcode scanner USB, atau input manual.
+                            <p class="text-xs text-slate-600">
+                                Kamera live, scanner USB, atau ketik kode.
                             </p>
                         </div>
                     </div>
@@ -369,7 +369,7 @@ function submitScan(customCode = null) {
                         :severity="isCameraActive ? 'danger' : 'success'"
                         size="small"
                         :outlined="!isCameraActive"
-                        class="shrink-0 font-bold"
+                        class="shrink-0 font-bold min-h-[44px]"
                         @click="toggleCamera"
                     />
                 </div>
@@ -378,11 +378,11 @@ function submitScan(customCode = null) {
                 <div v-if="!isCameraActive" class="p-4 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/60 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
                         <div class="size-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                            <i class="pi pi-camera text-lg" />
+                            <i class="pi pi-camera text-lg" aria-hidden="true" />
                         </div>
                         <div>
-                            <div class="font-bold text-xs sm:text-sm text-slate-800">Pemindai Kamera Live (Webcam / HP)</div>
-                            <p class="text-[11px] text-slate-500">Nyalakan sensor kamera untuk memindai tiket QR izin pegawai secara instan.</p>
+                            <div class="font-bold text-sm text-slate-800">Pemindai Kamera Live (Webcam / HP)</div>
+                            <p class="text-xs text-slate-600">Nyalakan sensor kamera untuk memindai tiket QR izin pegawai secara instan.</p>
                         </div>
                     </div>
                     <Button
@@ -390,7 +390,7 @@ function submitScan(customCode = null) {
                         icon="pi pi-video"
                         severity="success"
                         size="small"
-                        class="shrink-0 w-full sm:w-auto font-bold cursor-pointer"
+                        class="shrink-0 w-full sm:w-auto min-h-[44px] font-bold cursor-pointer"
                         @click="startCamera"
                     />
                 </div>
@@ -402,9 +402,9 @@ function submitScan(customCode = null) {
                         <div id="qr-camera-stream" class="w-full min-h-[280px] bg-black"></div>
 
                         <!-- Overlay Loading Kamera (Sibling di luar qr-camera-stream) -->
-                        <div v-if="isCameraStarting" class="absolute inset-0 flex items-center justify-center bg-slate-950/80 z-20 text-white text-xs">
+                        <div v-if="isCameraStarting" class="absolute inset-0 flex items-center justify-center bg-slate-950/80 z-20 text-white text-sm">
                             <span class="flex items-center gap-2 text-slate-300">
-                                <i class="pi pi-spin pi-spinner text-emerald-400" />
+                                <i class="pi pi-spin motion-reduce:animate-none pi-spinner text-emerald-400" aria-hidden="true" />
                                 <span>Menghubungkan ke sensor kamera...</span>
                             </span>
                         </div>
@@ -416,28 +416,28 @@ function submitScan(customCode = null) {
                                 <span class="absolute -top-1 -right-1 size-4 border-t-4 border-r-4 border-emerald-400 rounded-tr" />
                                 <span class="absolute -bottom-1 -left-1 size-4 border-b-4 border-l-4 border-emerald-400 rounded-bl" />
                                 <span class="absolute -bottom-1 -right-1 size-4 border-b-4 border-r-4 border-emerald-400 rounded-br" />
-                                <div class="absolute inset-x-2 top-1/2 h-0.5 bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse" />
+                                <div class="absolute inset-x-2 top-1/2 h-0.5 bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse motion-reduce:animate-none" />
                             </div>
-                            <span class="text-[11px] font-semibold text-white bg-slate-900/80 px-3 py-1 rounded-full mt-3 backdrop-blur-xs border border-white/20">
+                            <span class="text-xs font-semibold text-white bg-slate-900/80 px-3 py-1 rounded-full mt-3 backdrop-blur-xs border border-white/20">
                                 Arahkan kamera ke QR Code Tiket Izin
                             </span>
                         </div>
                     </div>
 
                     <!-- Tombol Pengaturan Kamera (Ganti Kamera & Hentikan) -->
-                    <div class="flex items-center justify-between text-xs pt-0.5">
+                    <div class="flex items-center justify-between text-sm pt-0.5">
                         <button
                             type="button"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition-colors cursor-pointer text-xs"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition-colors cursor-pointer text-sm"
                             @click="switchCamera"
                         >
-                            <i class="pi pi-sync text-[11px]" />
+                            <i class="pi pi-sync text-xs" aria-hidden="true" />
                             <span>Ganti Kamera Depan/Belakang</span>
                         </button>
 
                         <button
                             type="button"
-                            class="text-rose-600 hover:text-rose-800 font-semibold cursor-pointer text-xs"
+                            class="px-3 min-h-[44px] rounded-lg text-rose-700 hover:text-rose-900 hover:bg-rose-50 font-semibold cursor-pointer text-sm transition-colors"
                             @click="stopCamera"
                         >
                             Hentikan Kamera
@@ -446,15 +446,15 @@ function submitScan(customCode = null) {
                 </div>
 
                 <!-- Alert Error Kamera jika ada kendala izin kamera -->
-                <div v-if="cameraError" class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2">
-                    <i class="pi pi-exclamation-triangle text-amber-600 text-base shrink-0 mt-0.5" />
+                <div v-if="cameraError" class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm flex items-start gap-2">
+                    <i class="pi pi-exclamation-triangle text-amber-700 text-base shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{{ cameraError }}</span>
                 </div>
 
                 <!-- Form Input Manual / Tembakan Barcode USB (Fungsi Lama 100% Tetap Berjalan) -->
                 <form @submit.prevent="submitScan()" class="space-y-4">
                     <div>
-                        <label for="inputCode" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        <label for="inputCode" class="block text-sm font-semibold text-slate-800 mb-1.5">
                             Kode Tiket / QR Code Izin
                         </label>
                         <div class="relative">
@@ -464,140 +464,139 @@ function submitScan(customCode = null) {
                                 type="text"
                                 autofocus
                                 placeholder="Contoh: IK-20261104-001 atau ID izin"
-                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm font-mono font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition-all uppercase"
+                                class="w-full min-h-[44px] pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm font-mono font-bold text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition-all uppercase"
                                 :disabled="isProcessing"
                             />
-                            <i class="pi pi-qrcode absolute left-3.5 top-3.5 text-slate-400 text-base" />
+                            <i class="pi pi-qrcode absolute left-3.5 top-3.5 text-slate-600 text-base" aria-hidden="true" />
                         </div>
-                        <span class="text-[11px] text-slate-400 block mt-1">
+                        <span class="text-xs text-slate-600 block mt-1">
                             Tip: Kode tiket dari kamera atau scanner USB akan terisi otomatis di sini.
                         </span>
                     </div>
 
                     <!-- Alert Error jika ada -->
-                    <div v-if="scanError" class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2">
-                        <i class="pi pi-exclamation-circle text-rose-600 text-base shrink-0 mt-0.5" />
+                    <div v-if="scanError" class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-2">
+                        <i class="pi pi-exclamation-circle text-rose-700 text-base shrink-0 mt-0.5" aria-hidden="true" />
                         <span>{{ scanError }}</span>
                     </div>
 
                     <button
                         type="submit"
                         :disabled="isProcessing || !inputCode.trim()"
-                        class="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                        class="w-full min-h-[48px] inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
-                        <i v-if="isProcessing" class="pi pi-spin pi-spinner text-sm" />
-                        <i v-else class="pi pi-check text-sm" />
+                        <i v-if="isProcessing" class="pi pi-spin motion-reduce:animate-none pi-spinner text-sm" aria-hidden="true" />
+                        <i v-else class="pi pi-check text-sm" aria-hidden="true" />
                         <span>{{ isProcessing ? 'Memvalidasi...' : 'Catat Izin (Validasi Pos Satpam)' }}</span>
                     </button>
                 </form>
 
-                <!-- Panduan Satpam -->
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs text-slate-600 space-y-1.5">
-                    <div class="font-bold text-slate-800 flex items-center gap-1.5">
-                        <i class="pi pi-info-circle text-blue-600" />
-                        <span>Panduan Operasional Pos Satpam:</span>
-                    </div>
-                    <ul class="list-disc list-inside space-y-1 text-[11px] text-slate-500 pl-1">
-                        <li><b>Scan Pertama:</b> Pegawai keluar gerbang &rarr; mencatat jam keluar aktual.</li>
-                        <li><b>Scan Kedua:</b> Pegawai kembali masuk gerbang &rarr; mencatat jam kembali aktual (selesai).</li>
-                        <li><b>Datang Terlambat:</b> Pegawai tiba di pos satpam &rarr; satu kali scan langsung selesai mencatat jam masuk.</li>
+                <!-- Panduan Satpam (Collapsible) -->
+                <details class="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-xs sm:text-sm text-slate-700">
+                    <summary class="font-semibold text-slate-900 cursor-pointer py-1">
+                        Panduan Operasional Pos Satpam
+                    </summary>
+                    <ul class="mt-2.5 list-disc list-inside space-y-1.5 text-xs sm:text-sm text-slate-700 pl-1">
+                        <li><strong>Scan Pertama:</strong> Pegawai keluar gerbang, mencatat jam keluar aktual.</li>
+                        <li><strong>Scan Kedua:</strong> Pegawai kembali masuk gerbang, mencatat jam kembali (selesai).</li>
+                        <li><strong>Datang Terlambat:</strong> Satu kali scan saat tiba langsung mencatat jam masuk.</li>
                     </ul>
-                </div>
+                </details>
             </div>
 
             <!-- Panel 2: Tampilan Hasil Scan Terkini -->
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                        <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
-                            <i class="pi pi-id-card text-[#005BAC]" />
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="pi pi-id-card text-[#005BAC]" aria-hidden="true" />
                             <span>Hasil Validasi Tiket Terkini</span>
                         </h2>
-                        <span v-if="lastScanResult" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                        <span v-if="lastScanResult" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
                             Berhasil Dicatat
                         </span>
                     </div>
 
                     <!-- Ketika Belum Ada Scan -->
-                    <div v-if="!lastScanResult" class="text-center py-12 text-slate-400 text-xs space-y-2">
-                        <div class="size-16 rounded-2xl bg-slate-100 mx-auto flex items-center justify-center text-slate-400">
-                            <i class="pi pi-barcode text-3xl" />
+                    <div v-if="!lastScanResult" class="text-center py-12 text-slate-600 text-sm space-y-2">
+                        <div class="size-16 rounded-2xl bg-slate-100 mx-auto flex items-center justify-center text-slate-600">
+                            <i class="pi pi-barcode text-3xl" aria-hidden="true" />
                         </div>
                         <p class="font-medium">Menunggu pemindaian tiket QR pegawai...</p>
-                        <p class="text-[11px] text-slate-400 max-w-xs mx-auto">
+                        <p class="text-xs text-slate-600 max-w-xs mx-auto">
                             Hasil pemeriksaan identitas dan waktu keluar/kembali akan tampil di sini secara instan.
                         </p>
                     </div>
 
                     <!-- Tampilan Kartu Hasil Scan Sukses -->
                     <div v-else class="space-y-4">
-                        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-center gap-2">
-                            <i class="pi pi-check-circle text-emerald-600 text-base" />
+                        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-semibold flex items-center gap-2">
+                            <i class="pi pi-check-circle text-emerald-700 text-base" aria-hidden="true" />
                             <span>{{ lastScanResult.message }}</span>
                         </div>
 
-                        <div class="p-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 space-y-2 text-xs">
-                            <div class="flex justify-between">
-                                <span class="text-slate-400">Kode Tiket:</span>
+                        <div class="p-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 space-y-2 text-sm">
+                            <div class="flex justify-between gap-2">
+                                <span class="text-slate-600">Kode Tiket:</span>
                                 <span class="font-mono font-bold text-slate-900">{{ lastScanResult.data?.kode_izin }}</span>
                             </div>
-                            <div class="flex justify-between">
-                                <span class="text-slate-400">Nama Pegawai:</span>
+                            <div class="flex justify-between gap-2">
+                                <span class="text-slate-600">Nama Pegawai:</span>
                                 <span class="font-bold text-slate-900 text-right">{{ lastScanResult.data?.nama_pegawai }}</span>
                             </div>
-                            <div class="flex justify-between">
-                                <span class="text-slate-400">NIP / Unit:</span>
-                                <span class="font-mono text-slate-700">{{ lastScanResult.data?.nip }} &bull; {{ lastScanResult.data?.bagian }}</span>
+                            <div class="flex justify-between gap-2">
+                                <span class="text-slate-600">NIP / Unit:</span>
+                                <span class="font-mono text-slate-700 text-right">{{ lastScanResult.data?.nip }} &bull; {{ lastScanResult.data?.bagian }}</span>
                             </div>
-                            <div class="flex justify-between">
-                                <span class="text-slate-400">Waktu Aktual Dicatat:</span>
-                                <span class="font-mono font-bold text-emerald-700 text-sm">{{ lastScanResult.data?.actual_time }} WIB</span>
+                            <div class="flex justify-between gap-2">
+                                <span class="text-slate-600">Waktu Aktual Dicatat:</span>
+                                <span class="font-mono font-bold text-emerald-700 text-base">{{ lastScanResult.data?.actual_time }} WIB</span>
                             </div>
-                            <div class="flex justify-between">
-                                <span class="text-slate-400">Status Terbaru:</span>
+                            <div class="flex justify-between gap-2">
+                                <span class="text-slate-600">Status Terbaru:</span>
                                 <span class="font-bold text-[#005BAC]">{{ lastScanResult.data?.status_label }}</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="text-[11px] text-slate-400 text-center pt-4 border-t border-slate-100">
-                    Pos Pengamanan & Satpam &bull; PT Kimia Farma Plant Banjaran
+                <div class="text-xs text-slate-600 text-center pt-4 border-t border-slate-100">
+                    Pos Pengamanan &amp; Satpam &bull; PT Kimia Farma Plant Banjaran
                 </div>
             </div>
         </div>
 
         <!-- ================= TABEL RIWAYAT SCAN HARI INI ================= -->
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5">
-                    <i class="pi pi-list text-slate-700" />
-                    <h3 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
+                    <i class="pi pi-list text-slate-700" aria-hidden="true" />
+                    <h3 class="text-base font-bold text-slate-900 tracking-tight">
                         Riwayat Scan Izin Keluar Hari Ini
                     </h3>
                 </div>
-                <span class="text-xs text-slate-400 font-mono">
+                <span class="text-sm text-slate-600 font-mono">
                     Tanggal: {{ todayDate }}
                 </span>
             </div>
 
             <!-- Empty State -->
-            <div v-if="todayScans.length === 0" class="text-center py-10 text-slate-400 text-xs">
-                <i class="pi pi-inbox text-3xl mb-2 block text-slate-300" />
+            <div v-if="todayScans.length === 0" class="text-center py-10 text-slate-600 text-sm">
+                <i class="pi pi-inbox text-3xl mb-2 block text-slate-500" aria-hidden="true" />
                 <span>Belum ada pegawai yang discan keluar/kembali hari ini.</span>
             </div>
 
             <!-- Table Riwayat Scan Satpam -->
             <div v-else class="overflow-x-auto">
-                <table class="w-full text-left text-xs border-collapse">
+                <table class="w-full text-left text-sm border-collapse">
                     <thead>
-                        <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px] tracking-wider">
-                            <th class="py-2.5 px-3">Kode Tiket</th>
-                            <th class="py-2.5 px-3">Pegawai</th>
-                            <th class="py-2.5 px-3">Rencana Waktu</th>
-                            <th class="py-2.5 px-3">Scan Keluar</th>
-                            <th class="py-2.5 px-3">Scan Kembali</th>
-                            <th class="py-2.5 px-3 text-center">Status</th>
+                        <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-700 font-semibold text-xs">
+                            <th scope="col" class="py-2.5 px-3">Kode Tiket</th>
+                            <th scope="col" class="py-2.5 px-3">Pegawai</th>
+                            <th scope="col" class="py-2.5 px-3">Rencana Waktu</th>
+                            <th scope="col" class="py-2.5 px-3">Scan Keluar</th>
+                            <th scope="col" class="py-2.5 px-3">Scan Kembali</th>
+                            <th scope="col" class="py-2.5 px-3 text-center">Status</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -607,32 +606,32 @@ function submitScan(customCode = null) {
                             </td>
                             <td class="py-3 px-3">
                                 <div class="font-bold text-slate-900">{{ scan.nama_pegawai }}</div>
-                                <div class="text-[11px] text-slate-500 font-mono">{{ scan.nip }} &bull; {{ scan.bagian }}</div>
+                                <div class="text-xs text-slate-600 font-mono">{{ scan.nip }} &bull; {{ scan.bagian }}</div>
                             </td>
-                            <td class="py-3 px-3 font-mono text-slate-600 whitespace-nowrap">
+                            <td class="py-3 px-3 font-mono text-slate-700 whitespace-nowrap">
                                 {{ scan.exit_time }} s/d {{ scan.return_time || 'Pulang' }}
                             </td>
                             <td class="py-3 px-3 font-mono text-slate-800 font-semibold whitespace-nowrap">
                                 <span v-if="scan.actual_exit_time" class="text-emerald-700">{{ scan.actual_exit_time }}</span>
-                                <span v-else class="text-slate-400">-</span>
+                                <span v-else class="text-slate-600">-</span>
                             </td>
                             <td class="py-3 px-3 font-mono text-slate-800 font-semibold whitespace-nowrap">
                                 <span v-if="scan.actual_return_time" class="text-emerald-700">{{ scan.actual_return_time }}</span>
-                                <span v-else class="text-slate-400">-</span>
+                                <span v-else class="text-slate-600">-</span>
                             </td>
                             <td class="py-3 px-3 text-center whitespace-nowrap">
                                 <span
                                     v-if="scan.approval_status === 3"
-                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200"
+                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200"
                                 >
-                                    <i class="pi pi-external-link text-[9px]" />
+                                    <i class="pi pi-external-link text-xs" aria-hidden="true" />
                                     <span>Sedang Di Luar</span>
                                 </span>
                                 <span
                                     v-else-if="scan.approval_status === 4"
-                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200"
+                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200"
                                 >
-                                    <i class="pi pi-check-circle text-[9px]" />
+                                    <i class="pi pi-check-circle text-xs" aria-hidden="true" />
                                     <span>Selesai</span>
                                 </span>
                             </td>
