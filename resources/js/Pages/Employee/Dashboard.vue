@@ -34,19 +34,33 @@ const toast = useToast();
 const employeeNip = computed(() => props.employee?.nip || authPage.props.auth?.user?.employee_nip || '-');
 const rawEmployeeName = computed(() => props.employee?.name || authPage.props.auth?.user?.name || 'Pegawai KFPB');
 
+const ACRONYM_WORDS = new Set([
+    'QA', 'QC', 'PPIC', 'HRD', 'SDM', 'IT', 'K3', 'K3L', 'HSE',
+    'SPV', 'KFPB', 'BUMN', 'PKL', 'WFO', 'GA', 'SCM', 'GMP', 'CPOB', 'R&D',
+]);
+
 function toTitleCase(text) {
     if (!text || typeof text !== 'string') return '';
     return text
-        .toLowerCase()
-        .split(' ')
-        .map((word) => {
-            if (word === '&' || word === 'dan' || word === 'di' || word === 'ke' || word === 'dari') {
-                return word === '&' ? '&' : word;
-            }
-            return word.charAt(0).toUpperCase() + word.slice(1);
-        })
-        .join(' ')
-        .trim();
+        .trim()
+        .split(/\s+/)
+        .map((token) =>
+            token
+                .split('/')
+                .map((part) => {
+                    const lower = part.toLowerCase();
+                    if (lower === '&' || lower === 'dan' || lower === 'di' || lower === 'ke' || lower === 'dari') {
+                        return lower;
+                    }
+                    const upperClean = part.toUpperCase().replace(/^[(\[]+|[)\],.]+$/g, '');
+                    if (ACRONYM_WORDS.has(upperClean)) {
+                        return part.toUpperCase();
+                    }
+                    return lower.charAt(0).toUpperCase() + lower.slice(1);
+                })
+                .join('/')
+        )
+        .join(' ');
 }
 
 const employeeName = computed(() => toTitleCase(rawEmployeeName.value));
@@ -966,25 +980,28 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                 class="mobile-navy-arch vt-mobile-navy lg:hidden absolute inset-x-0 -top-[61px] bottom-0 bg-[#0b1c34] pointer-events-none"
             />
 
-            <div class="vt-mobile-hero-content relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                <div class="space-y-1 min-w-0">
+            <div class="vt-mobile-hero-content relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1.5 min-w-0">
                     <h1 class="text-xl sm:text-2xl font-bold text-white lg:text-slate-900 tracking-tight">
                         Halo, {{ greetingName }}
                     </h1>
-                    <p class="text-xs sm:text-sm text-blue-100 lg:text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span>{{ todayLabel }}</span>
-                        <span aria-hidden="true">&bull;</span>
-                        <span class="font-mono font-semibold text-white lg:text-slate-700">NIP {{ employeeNip }}</span>
-                        <span aria-hidden="true">&bull;</span>
-                        <span>{{ formattedPosition }}</span>
-                        <span aria-hidden="true">&bull;</span>
-                        <span class="text-blue-200 lg:text-[#005BAC] font-medium">{{ formattedDivision }}</span>
-                    </p>
+                    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-blue-100 lg:text-slate-600">
+                        <span class="font-medium text-white/95 lg:text-slate-700">
+                            {{ formattedPosition }}
+                            <span aria-hidden="true" class="mx-1.5 text-blue-200/80 lg:text-slate-500">&middot;</span>
+                            <span class="font-normal text-blue-100 lg:text-slate-600">{{ formattedDivision }}</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-white/10 border border-white/15 text-white lg:bg-slate-100 lg:border-slate-200 lg:text-slate-700">
+                            <span>NIP</span>
+                            <span class="font-semibold tabular-nums tracking-tight">{{ employeeNip }}</span>
+                        </span>
+                    </div>
                 </div>
 
                 <Link
+                    v-if="attendanceStatus !== 'complete'"
                     href="/absensi/laporan"
-                    class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-[#6b8bb8] bg-[#162b4a] hover:bg-[#1e375e] text-white focus-visible:!outline-white lg:border-slate-300 lg:bg-white lg:hover:bg-slate-50 lg:text-slate-700 lg:focus-visible:!outline-[#005BAC] font-semibold text-xs sm:text-sm transition-colors motion-reduce:transition-none shrink-0 self-start sm:self-auto"
+                    class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-[#6b8bb8] bg-[#162b4a] hover:bg-[#1e375e] text-white focus-visible:!outline-white lg:border-slate-300 lg:bg-white lg:hover:bg-slate-50 lg:text-slate-700 lg:focus-visible:!outline-[#005BAC] font-semibold text-sm transition-colors motion-reduce:transition-none shrink-0 self-start sm:self-auto"
                 >
                     <i class="pi pi-calendar text-xs" aria-hidden="true" />
                     <span>Laporan Absensi</span>
@@ -1010,7 +1027,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                 <div class="space-y-0.5">
                     <span class="text-xs font-bold text-amber-100 block">Ucapan Khusus</span>
                     <h2 class="text-sm sm:text-base font-bold">Selamat Ulang Tahun, {{ birthdayData.employeeName }}!</h2>
-                    <p class="text-xs text-white/95 leading-relaxed">
+                    <p class="text-sm text-white/95 leading-relaxed">
                         Manajemen dan keluarga besar PT Kimia Farma Plant Banjaran mendoakan kesehatan, kelancaran rezeki, dan kesuksesan bagi Anda.
                     </p>
                 </div>
@@ -1031,14 +1048,14 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                     <h2 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
                         Lapor Tidak Masuk Kerja
                     </h2>
-                    <p class="text-xs text-slate-700">
-                        Pengajuan sakit, cuti tahunan, dinas luar, atau dispensasi kerja.
+                    <p class="text-sm text-slate-700">
+                        Ajukan sakit, cuti, dinas luar, atau dispensasi.
                     </p>
                 </div>
             </div>
             <Link
                 href="/izin/buat"
-                class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#005BAC] text-[#005BAC] hover:text-white border border-[#005BAC]/40 font-semibold text-xs sm:text-sm transition-colors shrink-0 w-full sm:w-auto"
+                class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#005BAC] text-[#005BAC] hover:text-white border border-[#005BAC]/40 font-semibold text-sm transition-colors shrink-0 w-full sm:w-auto"
             >
                 <span>Ajukan Izin / Cuti</span>
                 <i class="pi pi-arrow-right text-xs" aria-hidden="true" />
@@ -1049,13 +1066,16 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
         <div v-if="attendanceStatus === 'complete'" class="max-w-3xl mx-auto">
             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-md lg:shadow-sm overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
                         <div class="size-9 rounded-xl bg-blue-50 text-[#005BAC] border border-blue-100 flex items-center justify-center shrink-0">
                             <i class="pi pi-check-circle text-base" aria-hidden="true" />
                         </div>
-                        <h2 class="font-bold text-slate-900 text-base tracking-tight">Status Kehadiran Hari Ini</h2>
+                        <div class="min-w-0">
+                            <h2 class="font-bold text-slate-900 text-base tracking-tight">Status Kehadiran Hari Ini</h2>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">{{ todayLabel }}</p>
+                        </div>
                     </div>
-                    <Tag value="Selesai" severity="success" class="!text-xs !font-bold" />
+                    <Tag value="Selesai" severity="success" class="!text-xs !font-bold shrink-0" />
                 </div>
 
                 <div class="p-5 sm:p-6 space-y-5">
@@ -1064,42 +1084,42 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                             <i class="pi pi-verified text-emerald-700 text-base" aria-hidden="true" />
                             <span>Presensi Hari Ini Lengkap</span>
                         </div>
-                        <p class="text-xs sm:text-sm text-emerald-900 leading-relaxed">
+                        <p class="text-sm text-emerald-900 leading-relaxed">
                             Masuk pukul <b>{{ fmt(todayAttendance?.check_in_time) }} WIB</b> dan pulang pukul <b>{{ fmt(todayAttendance?.check_out_time) }} WIB</b>.
                         </p>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                            <div class="text-xs font-semibold text-slate-700 flex items-center justify-between">
+                            <div class="text-sm font-semibold text-slate-800 flex items-center justify-between">
                                 <span>Aplikasi eSDM</span>
-                                <span class="text-[11px] text-[#005BAC] font-semibold font-mono">Web/GPS</span>
+                                <span class="text-xs text-[#005BAC] font-semibold font-mono">Web/GPS</span>
                             </div>
                             <div class="grid grid-cols-2 gap-2 text-xs">
                                 <div>
                                     <span class="text-slate-600 block">Jam Masuk</span>
-                                    <span class="font-bold font-mono text-sm sm:text-base text-[#005BAC]">{{ fmt(todayAttendance?.check_in_time) }}</span>
+                                    <span class="font-bold font-mono text-base text-[#005BAC]">{{ fmt(todayAttendance?.check_in_time) }}</span>
                                 </div>
                                 <div>
                                     <span class="text-slate-600 block">Jam Pulang</span>
-                                    <span class="font-bold font-mono text-sm sm:text-base text-[#005BAC]">{{ fmt(todayAttendance?.check_out_time) }}</span>
+                                    <span class="font-bold font-mono text-base text-[#005BAC]">{{ fmt(todayAttendance?.check_out_time) }}</span>
                                 </div>
                             </div>
                         </div>
 
                         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                            <div class="text-xs font-semibold text-slate-700 flex items-center justify-between">
+                            <div class="text-sm font-semibold text-slate-800 flex items-center justify-between">
                                 <span>Mesin Wajah (FaceID)</span>
-                                <span class="text-[11px] text-[#005BAC] font-semibold font-mono">Mesin Plant</span>
+                                <span class="text-xs text-[#005BAC] font-semibold font-mono">Mesin Plant</span>
                             </div>
                             <div class="grid grid-cols-2 gap-2 text-xs">
                                 <div>
                                     <span class="text-slate-600 block">Jam Masuk</span>
-                                    <span class="font-bold font-mono text-sm sm:text-base text-[#005BAC]">{{ faceCheckIn }}</span>
+                                    <span class="font-bold font-mono text-base text-[#005BAC]">{{ faceCheckIn }}</span>
                                 </div>
                                 <div>
                                     <span class="text-slate-600 block">Jam Pulang</span>
-                                    <span class="font-bold font-mono text-sm sm:text-base text-[#005BAC]">{{ faceCheckOut }}</span>
+                                    <span class="font-bold font-mono text-base text-[#005BAC]">{{ faceCheckOut }}</span>
                                 </div>
                             </div>
                         </div>
@@ -1112,14 +1132,14 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                     <div class="pt-1 flex flex-wrap items-center justify-center gap-3">
                         <Link
                             href="/absensi/laporan"
-                            class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-[#005BAC] hover:bg-[#004280] text-white font-semibold text-xs sm:text-sm transition-colors"
+                            class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-[#005BAC] hover:bg-[#004280] text-white font-semibold text-sm transition-colors"
                         >
                             <i class="pi pi-calendar text-xs" aria-hidden="true" />
                             <span>Lihat Laporan Absensi</span>
                         </Link>
                         <Link
                             href="/lembur/ajukan"
-                            class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition-colors"
+                            class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors"
                         >
                             <i class="pi pi-clock text-xs" aria-hidden="true" />
                             <span>Pengajuan Lembur (SPL)</span>
@@ -1148,23 +1168,26 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                             </div>
                             <div class="min-w-0">
                                 <h2 class="font-bold text-base text-slate-900 tracking-tight">Presensi Masuk</h2>
-                                <p class="text-xs text-slate-600 mt-0.5 truncate">
+                                <p class="text-sm text-slate-600 mt-0.5 truncate">
                                     {{ selectedShift ? `${selectedShift.name} (${selectedShift.check_in} - ${selectedShift.check_out})` : 'Pilih shift kerja Anda' }}
                                 </p>
                             </div>
                         </div>
-                        <div class="flex items-baseline gap-1.5 shrink-0">
-                            <span class="font-mono text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums select-none">
-                                {{ realtimeClock }}
-                            </span>
-                            <span class="text-xs font-bold text-slate-600">WIB</span>
+                        <div class="flex flex-col sm:items-end shrink-0">
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="font-mono text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums select-none">
+                                    {{ realtimeClock }}
+                                </span>
+                                <span class="text-xs font-bold text-slate-600">WIB</span>
+                            </div>
+                            <span class="text-xs font-medium text-slate-600 mt-0.5">{{ todayLabel }}</span>
                         </div>
                     </div>
 
                     <div class="p-5 space-y-4">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
-                                <label id="attendance-shift-label" for="attendance-shift" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <label id="attendance-shift-label" for="attendance-shift" class="block text-sm font-semibold text-slate-700 mb-1.5">
                                     Shift Kerja
                                 </label>
                                 <Select
@@ -1179,18 +1202,18 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                                 >
                                     <template #option="{ option }">
                                         <div class="flex items-center justify-between w-full">
-                                            <span class="font-medium text-xs sm:text-sm">{{ option.name }}</span>
+                                            <span class="font-medium text-sm">{{ option.name }}</span>
                                             <span class="text-xs text-slate-600 font-mono ml-3">{{ option.check_in }} - {{ option.check_out }}</span>
                                         </div>
                                     </template>
                                     <template #value="{ value }">
-                                        <span v-if="selectedShift" class="text-xs sm:text-sm">
+                                        <span v-if="selectedShift" class="text-sm">
                                             {{ selectedShift.name }}
                                             <span class="text-slate-600 font-mono ml-1 text-xs">
                                                 ({{ selectedShift.check_in }} - {{ selectedShift.check_out }})
                                             </span>
                                         </span>
-                                        <span v-else class="text-slate-600 text-xs sm:text-sm">Pilih Shift</span>
+                                        <span v-else class="text-slate-600 text-sm">Pilih Shift</span>
                                     </template>
                                 </Select>
                                 <p class="text-xs text-slate-600 mt-1">
@@ -1199,7 +1222,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                             </div>
 
                             <div>
-                                <label id="attendance-work-mode-label" for="attendance-work-mode" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <label id="attendance-work-mode-label" for="attendance-work-mode" class="block text-sm font-semibold text-slate-700 mb-1.5">
                                     Mode Kerja
                                 </label>
                                 <Select
@@ -1225,9 +1248,9 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                         >
                             <div class="flex items-start gap-2.5 min-w-0">
                                 <i :class="['text-base shrink-0 mt-0.5', effectiveLocationState.iconClass]" aria-hidden="true" />
-                                <div class="min-w-0 text-xs">
+                                <div class="min-w-0 text-sm">
                                     <p class="font-bold leading-snug">{{ effectiveLocationState.title }}</p>
-                                    <p class="text-xs mt-0.5 leading-snug">{{ effectiveLocationState.detail }}</p>
+                                    <p class="text-xs sm:text-sm mt-0.5 leading-snug">{{ effectiveLocationState.detail }}</p>
                                 </div>
                             </div>
 
@@ -1240,7 +1263,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                                     size="small"
                                     severity="secondary"
                                     outlined
-                                    class="!text-xs !min-h-[44px] !px-3 !rounded-lg !text-slate-700 !border-slate-300 !bg-white hover:!bg-slate-50"
+                                    class="!text-sm !min-h-[44px] !px-3 !rounded-lg !text-slate-700 !border-slate-300 !bg-white hover:!bg-slate-50"
                                     @click="startGeolocation(false)"
                                 />
                                 <Button
@@ -1250,7 +1273,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                                     icon="pi pi-map-marker"
                                     size="small"
                                     outlined
-                                    class="!text-xs !min-h-[44px] !px-3 !rounded-lg !text-[#005BAC] !border-[#005BAC]/50 !bg-white hover:!bg-blue-50"
+                                    class="!text-sm !min-h-[44px] !px-3 !rounded-lg !text-[#005BAC] !border-[#005BAC]/50 !bg-white hover:!bg-blue-50"
                                     @click="useLocalSimulation"
                                 />
                                 <Button
@@ -1261,7 +1284,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                                     size="small"
                                     severity="secondary"
                                     outlined
-                                    class="!text-xs !min-h-[44px] !px-3 !rounded-lg !text-slate-700 !border-slate-300 !bg-white hover:!bg-slate-50"
+                                    class="!text-sm !min-h-[44px] !px-3 !rounded-lg !text-slate-700 !border-slate-300 !bg-white hover:!bg-slate-50"
                                     @click="centerUserLocation"
                                 />
                             </div>
@@ -1276,7 +1299,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                                 <div ref="mapCheckInContainer" class="w-full h-full" />
                                 <div
                                     v-if="mapLoadError"
-                                    class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center bg-slate-100 text-slate-700 text-xs gap-1.5"
+                                    class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center bg-slate-100 text-slate-700 text-sm gap-1.5"
                                 >
                                     <i class="pi pi-map text-lg text-[#005BAC]" aria-hidden="true" />
                                     <p class="font-semibold">Peta lokasi tidak dapat dimuat saat ini.</p>
@@ -1304,7 +1327,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                                 icon="pi pi-sign-in"
                                 :loading="checkInForm.processing || isLocating"
                                 :disabled="isCheckInDisabled"
-                                class="w-full !min-h-[48px] !bg-[#005BAC] !border-[#005BAC] hover:!bg-[#004280] !font-bold !py-3 shadow-sm text-sm sm:text-base !rounded-xl"
+                                class="w-full !min-h-[48px] !bg-[#005BAC] !border-[#005BAC] hover:!bg-[#004280] !font-bold !py-3 shadow-sm text-base !rounded-xl"
                                 @click="submitCheckIn"
                             />
                             <p v-if="!checkInForm.work_shift_id" class="text-xs text-slate-600 mt-1.5">
@@ -1326,7 +1349,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                                     <i class="pi pi-clock text-base" aria-hidden="true" />
                                 </div>
                                 <div class="min-w-0">
-                                    <h2 class="font-bold text-slate-900 text-sm tracking-tight">Keterlambatan Hari Ini</h2>
+                                    <h2 class="font-bold text-slate-900 text-base tracking-tight">Keterlambatan Hari Ini</h2>
                                     <p class="text-xs text-slate-600 mt-0.5">5 presensi terlambat terbaru hari ini</p>
                                 </div>
                             </div>
@@ -1335,7 +1358,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                                 <button
                                     type="button"
                                     :aria-pressed="String(lateTab === 'esdm')"
-                                    class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                                    class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer"
                                     :class="lateTab === 'esdm'
                                         ? 'bg-white text-slate-900 shadow-2xs'
                                         : 'text-slate-700 hover:text-slate-900'"
@@ -1346,7 +1369,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                                 <button
                                     type="button"
                                     :aria-pressed="String(lateTab === 'face')"
-                                    class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                                    class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer"
                                     :class="lateTab === 'face'
                                         ? 'bg-white text-slate-900 shadow-2xs'
                                         : 'text-slate-700 hover:text-slate-900'"
@@ -1358,7 +1381,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                         </div>
 
                         <div v-if="lateTab === 'esdm'" class="overflow-x-auto">
-                            <table class="w-full text-left text-xs text-slate-700 border-collapse">
+                            <table class="w-full text-left text-sm text-slate-700 border-collapse">
                                 <caption class="sr-only">Daftar keterlambatan presensi aplikasi eSDM hari ini</caption>
                                 <thead>
                                     <tr class="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200 text-xs">
@@ -1386,7 +1409,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                         </div>
 
                         <div v-else class="overflow-x-auto">
-                            <table class="w-full text-left text-xs text-slate-700 border-collapse">
+                            <table class="w-full text-left text-sm text-slate-700 border-collapse">
                                 <caption class="sr-only">Daftar keterlambatan mesin wajah hari ini</caption>
                                 <thead>
                                     <tr class="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200 text-xs">
@@ -1425,16 +1448,19 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                                 </div>
                                 <div class="min-w-0">
                                     <h2 class="font-bold text-base text-slate-900 tracking-tight">Presensi Pulang</h2>
-                                    <p class="text-xs text-slate-600 mt-0.5 truncate">
+                                    <p class="text-sm text-slate-600 mt-0.5 truncate">
                                         Masuk {{ fmt(todayAttendance?.check_in_time) }} WIB &bull; {{ todayAttendance?.shift_name }} &bull; {{ todayAttendance?.work_mode }}
                                     </p>
                                 </div>
                             </div>
-                            <div class="flex items-baseline gap-1.5 shrink-0">
-                                <span class="font-mono text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums select-none">
-                                    {{ realtimeClock }}
-                                </span>
-                                <span class="text-xs font-bold text-slate-600">WIB</span>
+                            <div class="flex flex-col sm:items-end shrink-0">
+                                <div class="flex items-baseline gap-1.5">
+                                    <span class="font-mono text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums select-none">
+                                        {{ realtimeClock }}
+                                    </span>
+                                    <span class="text-xs font-bold text-slate-600">WIB</span>
+                                </div>
+                                <span class="text-xs font-medium text-slate-600 mt-0.5">{{ todayLabel }}</span>
                             </div>
                         </div>
 
@@ -1447,9 +1473,9 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                         >
                             <div class="flex items-start gap-2.5 min-w-0">
                                 <i :class="['text-base shrink-0 mt-0.5', effectiveLocationState.iconClass]" aria-hidden="true" />
-                                <div class="min-w-0 text-xs">
+                                <div class="min-w-0 text-sm">
                                     <p class="font-bold leading-snug">{{ effectiveLocationState.title }}</p>
-                                    <p class="text-xs mt-0.5 leading-snug">{{ effectiveLocationState.detail }}</p>
+                                    <p class="text-xs sm:text-sm mt-0.5 leading-snug">{{ effectiveLocationState.detail }}</p>
                                 </div>
                             </div>
 
@@ -1462,7 +1488,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                                     size="small"
                                     severity="secondary"
                                     outlined
-                                    class="!text-xs !min-h-[44px] !px-3 !rounded-lg !text-slate-700 !border-slate-300 !bg-white hover:!bg-slate-50"
+                                    class="!text-sm !min-h-[44px] !px-3 !rounded-lg !text-slate-700 !border-slate-300 !bg-white hover:!bg-slate-50"
                                     @click="startGeolocation(false)"
                                 />
                                 <Button
@@ -1472,7 +1498,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                                     icon="pi pi-map-marker"
                                     size="small"
                                     outlined
-                                    class="!text-xs !min-h-[44px] !px-3 !rounded-lg !text-[#005BAC] !border-[#005BAC]/50 !bg-white hover:!bg-blue-50"
+                                    class="!text-sm !min-h-[44px] !px-3 !rounded-lg !text-[#005BAC] !border-[#005BAC]/50 !bg-white hover:!bg-blue-50"
                                     @click="useLocalSimulation"
                                 />
                                 <Button
@@ -1483,7 +1509,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                                     size="small"
                                     severity="secondary"
                                     outlined
-                                    class="!text-xs !min-h-[44px] !px-3 !rounded-lg !text-slate-700 !border-slate-300 !bg-white hover:!bg-slate-50"
+                                    class="!text-sm !min-h-[44px] !px-3 !rounded-lg !text-slate-700 !border-slate-300 !bg-white hover:!bg-slate-50"
                                     @click="centerUserLocation"
                                 />
                             </div>
@@ -1498,7 +1524,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                                 <div ref="mapCheckOutContainer" class="w-full h-full" />
                                 <div
                                     v-if="mapLoadError"
-                                    class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center bg-slate-100 text-slate-700 text-xs gap-1.5"
+                                    class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center bg-slate-100 text-slate-700 text-sm gap-1.5"
                                 >
                                     <i class="pi pi-map text-lg text-[#005BAC]" aria-hidden="true" />
                                     <p class="font-semibold">Peta lokasi tidak dapat dimuat saat ini.</p>
@@ -1520,7 +1546,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
 
                         <!-- Catatan Pulang Opsional -->
                         <div>
-                            <label for="checkout-notes" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            <label for="checkout-notes" class="block text-sm font-semibold text-slate-700 mb-1.5">
                                 Catatan Pulang (Opsional)
                             </label>
                             <InputText
@@ -1539,7 +1565,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                             icon="pi pi-sign-out"
                             :loading="checkOutForm.processing || isLocating"
                             :disabled="isCheckOutDisabled"
-                            class="w-full !min-h-[48px] !bg-[#005BAC] !border-[#005BAC] hover:!bg-[#004280] !font-bold !py-3 shadow-sm text-sm sm:text-base !rounded-xl"
+                            class="w-full !min-h-[48px] !bg-[#005BAC] !border-[#005BAC] hover:!bg-[#004280] !font-bold !py-3 shadow-sm text-base !rounded-xl"
                             @click="handleCheckOutClick"
                         />
                     </div>
@@ -1557,19 +1583,22 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                             <div class="size-9 rounded-xl bg-blue-50 text-[#005BAC] border border-blue-100 flex items-center justify-center shrink-0">
                                 <i class="pi pi-calendar-minus text-base" aria-hidden="true" />
                             </div>
-                            <h2 class="font-bold text-base text-slate-900 tracking-tight truncate">
-                                Permohonan {{ activeLeave.name }} Tercatat
-                            </h2>
+                            <div class="min-w-0">
+                                <h2 class="font-bold text-base text-slate-900 tracking-tight truncate">
+                                    Permohonan {{ activeLeave.name }} Tercatat
+                                </h2>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-0.5">{{ todayLabel }}</p>
+                            </div>
                         </div>
                         <Tag value="Izin / Cuti" severity="warn" class="!text-xs !font-bold shrink-0" />
                     </div>
-                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs sm:text-sm text-blue-900 leading-relaxed">
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-900 leading-relaxed">
                         Keterangan: <b>{{ activeLeave.reason }}</b>. Anda tidak perlu absen masuk dan pulang hari ini.
                     </div>
                     <div>
                         <Link
                             href="/izin/buat?tab=history"
-                            class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors"
+                            class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors"
                         >
                             <span>Lihat Riwayat Izin</span>
                             <i class="pi pi-arrow-right text-xs" aria-hidden="true" />
@@ -1582,14 +1611,14 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                     <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-2">
                             <i class="pi pi-history text-[#005BAC]" aria-hidden="true" />
-                            <h2 class="font-bold text-slate-900 text-sm tracking-tight">Riwayat Presensi Terakhir</h2>
+                            <h2 class="font-bold text-slate-900 text-base tracking-tight">Riwayat Presensi Terakhir</h2>
                         </div>
                         <Link
                             href="/absensi/laporan"
-                            class="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg text-xs font-semibold text-[#005BAC] hover:bg-blue-50 transition-colors shrink-0"
+                            class="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg text-sm font-semibold text-[#005BAC] hover:bg-blue-50 transition-colors shrink-0"
                         >
                             <span>Lihat Semua</span>
-                            <i class="pi pi-arrow-right text-[11px]" aria-hidden="true" />
+                            <i class="pi pi-arrow-right text-xs" aria-hidden="true" />
                         </Link>
                     </div>
 
@@ -1600,13 +1629,13 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                         class="py-8 px-4 text-center space-y-2"
                     >
                         <i class="pi pi-spin motion-reduce:animate-none pi-spinner text-xl text-[#005BAC]" aria-hidden="true" />
-                        <p class="text-xs font-medium text-slate-700">Memuat halaman riwayat presensi...</p>
+                        <p class="text-sm font-medium text-slate-700">Memuat halaman riwayat presensi...</p>
                     </div>
 
                     <template v-else>
                         <!-- Tampilan Desktop (Tabel) -->
                         <div class="hidden sm:block overflow-x-auto">
-                            <table class="w-full text-left text-xs text-slate-700 border-collapse">
+                            <table class="w-full text-left text-sm text-slate-700 border-collapse">
                                 <caption class="sr-only">Riwayat presensi terakhir pegawai</caption>
                                 <thead>
                                     <tr class="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200 text-xs">
@@ -1630,7 +1659,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                                             {{ att.check_out }}
                                         </td>
                                         <td class="py-3 px-4">
-                                            <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-700">
+                                            <span class="inline-block px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-700">
                                                 {{ att.work_mode }}
                                             </span>
                                         </td>
@@ -1638,7 +1667,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                                             <Tag
                                                 :value="att.status_label"
                                                 :severity="att.status_severity"
-                                                class="!text-[11px] !font-bold"
+                                                class="!text-xs !font-bold"
                                             />
                                         </td>
                                     </tr>
@@ -1655,25 +1684,25 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                         <div class="block sm:hidden divide-y divide-slate-100">
                             <div v-for="att in attendanceList" :key="'m-' + att.id" class="p-4 space-y-2">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="font-bold text-xs text-slate-800">{{ att.date_formatted }}</span>
-                                    <Tag :value="att.status_label" :severity="att.status_severity" class="!text-[11px] !font-bold shrink-0" />
+                                    <span class="font-bold text-sm text-slate-800">{{ att.date_formatted }}</span>
+                                    <Tag :value="att.status_label" :severity="att.status_severity" class="!text-xs !font-bold shrink-0" />
                                 </div>
                                 <div class="flex items-center justify-between gap-2 text-xs text-slate-600 font-mono flex-wrap">
                                     <span>Shift: {{ att.shift_name }}</span>
                                     <span>Mode: {{ att.work_mode }}</span>
                                 </div>
-                                <div class="grid grid-cols-2 gap-2 text-xs pt-1">
+                                <div class="grid grid-cols-2 gap-2 text-sm pt-1">
                                     <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200/80">
-                                        <span class="text-slate-600 block text-[11px]">Masuk:</span>
+                                        <span class="text-slate-600 block text-xs">Masuk:</span>
                                         <span class="font-bold font-mono" :class="att.is_late ? 'text-[#c2410c]' : 'text-[#005BAC]'">{{ att.check_in }}</span>
                                     </div>
                                     <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200/80">
-                                        <span class="text-slate-600 block text-[11px]">Pulang:</span>
+                                        <span class="text-slate-600 block text-xs">Pulang:</span>
                                         <span class="font-bold font-mono" :class="att.is_early_leave ? 'text-rose-700' : 'text-slate-700'">{{ att.check_out }}</span>
                                     </div>
                                 </div>
                             </div>
-                            <div v-if="attendanceList.length === 0" class="p-6 text-center text-slate-600 text-xs">
+                            <div v-if="attendanceList.length === 0" class="p-6 text-center text-slate-600 text-sm">
                                 Belum ada riwayat presensi tercatat.
                             </div>
                         </div>
@@ -1682,7 +1711,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                     <!-- Pagination Controls -->
                     <div
                         v-if="recentAttendances?.total > 3"
-                        class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600 gap-2"
+                        class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-sm text-slate-600 gap-2"
                     >
                         <div>
                             Halaman <span class="font-bold text-slate-800">{{ recentAttendances.current_page }}</span> dari <span class="font-bold text-slate-800">{{ recentAttendances.last_page }}</span>
@@ -1741,60 +1770,60 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                     <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50">
                         <div class="flex items-center gap-2">
                             <i class="pi pi-info-circle text-[#005BAC]" aria-hidden="true" />
-                            <h2 class="font-bold text-slate-900 text-sm tracking-tight">Status Hari Ini</h2>
+                            <h2 class="font-bold text-slate-900 text-base tracking-tight">Status Hari Ini</h2>
                         </div>
                         <Tag
                             v-if="attendanceStatus === 'leave'"
                             value="Izin / Cuti"
                             severity="warn"
-                            class="!text-[11px] !font-bold"
+                            class="!text-xs !font-bold"
                         />
                         <Tag
                             v-else-if="attendanceStatus === 'in'"
                             value="Sudah Masuk"
                             severity="info"
-                            class="!text-[11px] !font-bold"
+                            class="!text-xs !font-bold"
                         />
                         <Tag
                             v-else
                             value="Belum Masuk"
                             severity="danger"
-                            class="!text-[11px] !font-bold"
+                            class="!text-xs !font-bold"
                         />
                     </div>
 
                     <div class="p-4 sm:p-5 space-y-3">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                                <div class="text-xs font-semibold text-slate-700 flex items-center justify-between">
+                                <div class="text-sm font-semibold text-slate-800 flex items-center justify-between">
                                     <span>Aplikasi eSDM</span>
-                                    <span class="text-[11px] text-[#005BAC] font-semibold font-mono">Web/GPS</span>
+                                    <span class="text-xs text-[#005BAC] font-semibold font-mono">Web/GPS</span>
                                 </div>
                                 <div class="grid grid-cols-2 gap-2 text-xs">
                                     <div>
                                         <span class="text-slate-600 block">Masuk</span>
-                                        <span class="font-bold text-slate-900 font-mono text-sm">{{ fmt(todayAttendance?.check_in_time) }}</span>
+                                        <span class="font-bold text-slate-900 font-mono text-base">{{ fmt(todayAttendance?.check_in_time) }}</span>
                                     </div>
                                     <div>
                                         <span class="text-slate-600 block">Pulang</span>
-                                        <span class="font-bold text-slate-900 font-mono text-sm">{{ fmt(todayAttendance?.check_out_time) }}</span>
+                                        <span class="font-bold text-slate-900 font-mono text-base">{{ fmt(todayAttendance?.check_out_time) }}</span>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                                <div class="text-xs font-semibold text-slate-700 flex items-center justify-between">
+                                <div class="text-sm font-semibold text-slate-800 flex items-center justify-between">
                                     <span>Mesin Wajah (FaceID)</span>
-                                    <span class="text-[11px] text-[#005BAC] font-semibold font-mono">Plant</span>
+                                    <span class="text-xs text-[#005BAC] font-semibold font-mono">Plant</span>
                                 </div>
                                 <div class="grid grid-cols-2 gap-2 text-xs">
                                     <div>
                                         <span class="text-slate-600 block">Masuk</span>
-                                        <span class="font-bold text-slate-900 font-mono text-sm">{{ faceCheckIn }}</span>
+                                        <span class="font-bold text-slate-900 font-mono text-base">{{ faceCheckIn }}</span>
                                     </div>
                                     <div>
                                         <span class="text-slate-600 block">Pulang</span>
-                                        <span class="font-bold text-slate-900 font-mono text-sm">{{ faceCheckOut }}</span>
+                                        <span class="font-bold text-slate-900 font-mono text-base">{{ faceCheckOut }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -1811,27 +1840,27 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3 gap-2">
                         <div class="flex items-center gap-2">
                             <i class="pi pi-calendar-check text-[#005BAC] text-base" aria-hidden="true" />
-                            <h2 class="font-bold text-slate-900 text-sm tracking-tight">Presensi Bulan Ini</h2>
+                            <h2 class="font-bold text-slate-900 text-base tracking-tight">Presensi Bulan Ini</h2>
                         </div>
-                        <span class="text-xs font-semibold text-slate-600 capitalize">
+                        <span class="text-sm font-semibold text-slate-600 capitalize">
                             {{ currentMonthLabel }}
                         </span>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3 text-center">
                         <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200">
-                            <span class="text-xs font-bold text-[#005BAC] block">Total Hadir</span>
+                            <span class="text-sm font-bold text-[#005BAC] block">Total Hadir</span>
                             <span class="text-2xl font-black text-[#005BAC] font-mono mt-1 block">{{ monthSummary?.total_hadir ?? 0 }}</span>
                             <span class="text-xs text-[#004280] mt-0.5 block">Hari Kerja</span>
                         </div>
                         <div class="p-3.5 rounded-xl bg-orange-50 border border-orange-200">
-                            <span class="text-xs font-bold text-[#c2410c] block">Terlambat</span>
+                            <span class="text-sm font-bold text-[#c2410c] block">Terlambat</span>
                             <span class="text-2xl font-black text-[#c2410c] font-mono mt-1 block">{{ monthSummary?.total_terlambat ?? 0 }}</span>
                             <span class="text-xs text-[#9a3412] mt-0.5 block">Kali Terlambat</span>
                         </div>
                     </div>
 
-                    <div v-if="(monthSummary?.total_potongan ?? 0) > 0" class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between text-xs">
+                    <div v-if="(monthSummary?.total_potongan ?? 0) > 0" class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between text-sm">
                         <span class="text-rose-900 font-medium">Potongan Keterlambatan:</span>
                         <span class="font-bold font-mono text-rose-900">{{ fmtRp(monthSummary.total_potongan) }}</span>
                     </div>
@@ -1839,10 +1868,10 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                     <div class="pt-1 border-t border-slate-100 flex justify-end">
                         <Link
                             href="/absensi/laporan"
-                            class="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg text-xs font-semibold text-[#005BAC] hover:bg-blue-50 transition-colors"
+                            class="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg text-sm font-semibold text-[#005BAC] hover:bg-blue-50 transition-colors"
                         >
                             <span>Lihat Laporan Lengkap</span>
-                            <i class="pi pi-arrow-right text-[11px]" aria-hidden="true" />
+                            <i class="pi pi-arrow-right text-xs" aria-hidden="true" />
                         </Link>
                     </div>
                 </section>
@@ -1858,14 +1887,14 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                     >
                         <div class="flex items-center gap-2 min-w-0">
                             <i class="pi pi-shield text-[#005BAC] text-base shrink-0" aria-hidden="true" />
-                            <span class="font-bold text-slate-900 text-sm tracking-tight truncate">
+                            <span class="font-bold text-slate-900 text-base tracking-tight truncate">
                                 Area Gedung Resmi KFPB ({{ geofenceZones.length }})
                             </span>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
                             <span
                                 v-if="insideZone && currentZoneName"
-                                class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold"
+                                class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold"
                             >
                                 {{ currentZoneName }}
                             </span>
@@ -1882,7 +1911,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                                 v-for="(zone, i) in geofenceZones"
                                 :key="zone.id || i"
                                 :class="[
-                                    'flex items-center justify-between px-3 py-2 rounded-xl border text-xs transition-colors',
+                                    'flex items-center justify-between px-3 py-2 rounded-xl border text-sm transition-colors',
                                     currentZoneName === (zone.label || zone.name)
                                         ? 'bg-blue-50 border-[#005BAC]/50 text-[#004280] font-bold'
                                         : 'bg-slate-50 border-slate-200 text-slate-700'
@@ -1891,7 +1920,7 @@ const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currenc
                                 <div class="flex items-center gap-2 min-w-0">
                                     <span
                                         :class="[
-                                            'size-5 rounded-md flex items-center justify-center text-[11px] font-bold shrink-0',
+                                            'size-6 rounded-md flex items-center justify-center text-xs font-bold shrink-0',
                                             currentZoneName === (zone.label || zone.name)
                                                 ? 'bg-[#005BAC] text-white'
                                                 : 'bg-[#005BAC]/10 text-[#005BAC]'
