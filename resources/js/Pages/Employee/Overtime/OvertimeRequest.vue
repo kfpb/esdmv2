@@ -351,7 +351,7 @@ function getStatusSeverity(row) {
             <div class="space-y-1">
                 <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-medium text-slate-600">
                     <Link href="/absensi" class="hover:text-[#005BAC] flex items-center gap-1 py-0.5">
-                        <i class="pi pi-calendar-check text-[11px]" aria-hidden="true" />
+                        <i class="pi pi-calendar-check text-xs" aria-hidden="true" />
                         <span>Presensi</span>
                     </Link>
                     <span aria-hidden="true">/</span>
@@ -360,22 +360,15 @@ function getStatusSeverity(row) {
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                     Surat Perintah Lembur (SPL)
                 </h1>
-                <p class="text-xs sm:text-sm text-slate-600">
-                    Formulir pengajuan lembur resmi KFPB mencakup rencana lembur, peserta, dan persetujuan atasan.
+                <p class="text-sm text-slate-600">
+                    Ajukan rencana lembur, peserta, dan persetujuan atasan berjenjang.
                 </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-auto">
-                <span
-                    v-if="pendingVerificationCount > 0"
-                    class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-900 text-xs font-semibold px-3 py-1.5 rounded-full border border-amber-300"
-                >
-                    <i class="pi pi-exclamation-triangle text-xs text-amber-800" aria-hidden="true" />
-                    <span>{{ pendingVerificationCount }} SPL menunggu verifikasi</span>
-                </span>
                 <Link
                     href="/absensi"
-                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition-colors shrink-0"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors shrink-0"
                 >
                     <i class="pi pi-arrow-left text-xs" aria-hidden="true" />
                     <span>Kembali ke Presensi</span>
@@ -385,18 +378,18 @@ function getStatusSeverity(row) {
 
         <!-- ================= ALERTS & BANNER ================= -->
         <div
-            v-if="pendingVerificationCount > 0"
+            v-if="pendingVerificationCount > 0 && activeTab !== 'history'"
             role="status"
             class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
             <div class="flex items-start gap-3">
                 <i class="pi pi-exclamation-triangle text-amber-700 text-lg mt-0.5 shrink-0" aria-hidden="true" />
-                <div class="text-xs sm:text-sm text-amber-900">
+                <div class="text-sm text-amber-900">
                     <p class="font-semibold">
-                        Anda memiliki {{ pendingVerificationCount }} SPL yang sudah disetujui dan menunggu verifikasi pelaksanaan.
+                        {{ pendingVerificationCount }} SPL menunggu verifikasi pelaksanaan.
                     </p>
-                    <p class="text-xs mt-0.5 text-amber-800">
-                        Selesaikan verifikasi SPL lama terlebih dahulu sebelum membuat pengajuan lembur baru.
+                    <p class="text-xs sm:text-sm mt-0.5 text-amber-800">
+                        Selesaikan verifikasi SPL lama sebelum mengajukan lembur baru.
                     </p>
                 </div>
             </div>
@@ -407,7 +400,7 @@ function getStatusSeverity(row) {
                 size="small"
                 severity="secondary"
                 outlined
-                class="min-h-[44px] !text-amber-950 !border-amber-300 !bg-white hover:!bg-amber-100 shrink-0 text-xs"
+                class="min-h-[44px] !text-amber-950 !border-amber-300 !bg-white hover:!bg-amber-100 shrink-0 text-sm"
                 @click="switchTab('history')"
             />
         </div>
@@ -419,14 +412,14 @@ function getStatusSeverity(row) {
         >
             <div class="flex items-start gap-3">
                 <i class="pi pi-check-circle text-emerald-700 text-lg mt-0.5 shrink-0" aria-hidden="true" />
-                <p class="text-xs sm:text-sm text-emerald-900 font-medium">{{ $page.props.flash.success }}</p>
+                <p class="text-sm text-emerald-900 font-medium">{{ $page.props.flash.success }}</p>
             </div>
             <Link
                 href="/absensi"
-                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-white border border-emerald-300 text-emerald-900 hover:bg-emerald-100 text-xs font-semibold transition-colors shrink-0"
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-white border border-emerald-300 text-emerald-900 hover:bg-emerald-100 text-sm font-semibold transition-colors shrink-0"
             >
                 <span>Lihat Beranda Presensi</span>
-                <i class="pi pi-arrow-right text-[11px]" aria-hidden="true" />
+                <i class="pi pi-arrow-right text-xs" aria-hidden="true" />
             </Link>
         </div>
 
@@ -436,19 +429,19 @@ function getStatusSeverity(row) {
             class="bg-rose-50 border border-rose-200 rounded-xl p-4 flex items-start gap-3"
         >
             <i class="pi pi-times-circle text-rose-700 text-lg mt-0.5 shrink-0" aria-hidden="true" />
-            <p class="text-xs sm:text-sm text-rose-900 font-medium">{{ $page.props.flash.error }}</p>
+            <p class="text-sm text-rose-900 font-medium">{{ $page.props.flash.error }}</p>
         </div>
 
         <div
-            v-if="!canCreateOvertime"
+            v-if="!canCreateOvertime && activeTab !== 'form'"
             class="p-4 rounded-xl bg-blue-50 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
             <div class="flex items-start gap-3">
                 <i class="pi pi-info-circle text-[#005BAC] text-base mt-0.5 shrink-0" aria-hidden="true" />
                 <div class="space-y-0.5">
-                    <h2 class="text-xs sm:text-sm font-bold text-slate-900">Informasi Kewenangan Pengajuan Lembur</h2>
-                    <p class="text-xs text-slate-700 leading-relaxed">
-                        Pengajuan Surat Perintah Lembur (SPL) merupakan wewenang atasan (minimal tingkat Supervisor / SPV). Sebagai tingkat Pelaksana, penugasan lembur Anda dicatat oleh atasan dan dapat dipantau pada tab Riwayat Penugasan SPL.
+                    <h2 class="text-sm font-bold text-slate-900">Informasi Kewenangan Pengajuan Lembur</h2>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        Pengajuan SPL dilakukan oleh atasan (minimal Supervisor). Penugasan lembur Anda tampil di tab Riwayat Penugasan.
                     </p>
                 </div>
             </div>
@@ -469,7 +462,7 @@ function getStatusSeverity(row) {
                 :aria-selected="String(activeTab === 'form')"
                 aria-controls="panel-form"
                 :tabindex="activeTab === 'form' ? 0 : -1"
-                class="flex items-center justify-center gap-2 py-2 px-3 min-h-[44px] rounded-lg font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+                class="flex items-center justify-center gap-2 py-2 px-3 min-h-[44px] rounded-lg font-bold text-sm transition-colors cursor-pointer"
                 :class="activeTab === 'form'
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-700 hover:text-slate-900 hover:bg-white/60'"
@@ -488,7 +481,7 @@ function getStatusSeverity(row) {
                 :aria-selected="String(activeTab === 'history')"
                 aria-controls="panel-history"
                 :tabindex="activeTab === 'history' ? 0 : -1"
-                class="flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-2.5 sm:px-3 min-h-[44px] rounded-lg font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+                class="flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-2.5 sm:px-3 min-h-[44px] rounded-lg font-bold text-sm transition-colors cursor-pointer"
                 :class="activeTab === 'history'
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-700 hover:text-slate-900 hover:bg-white/60'"
@@ -499,14 +492,14 @@ function getStatusSeverity(row) {
                 <span>{{ canCreateOvertime ? 'Riwayat SPL' : 'Riwayat Penugasan' }}</span>
                 <span
                     v-if="recentOvertime.length > 0"
-                    class="px-1.5 py-0.5 rounded-full text-[11px] font-mono shrink-0"
+                    class="px-1.5 py-0.5 rounded-full text-xs font-mono shrink-0"
                     :class="activeTab === 'history' ? 'bg-slate-200 text-slate-900' : 'bg-slate-300 text-slate-900'"
                 >
                     {{ recentOvertime.length }}
                 </span>
                 <span
                     v-if="pendingVerificationCount > 0"
-                    class="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 shrink-0"
+                    class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 shrink-0"
                 >
                     {{ pendingVerificationCount }} Verifikasi
                 </span>
@@ -529,8 +522,8 @@ function getStatusSeverity(row) {
                 </div>
                 <div class="max-w-md mx-auto space-y-1.5">
                     <h2 class="font-bold text-slate-900 text-base">Formulir Pengajuan Lembur Khusus Supervisor</h2>
-                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        Akun Anda tercatat sebagai tingkat Pelaksana. Berdasarkan SOP eSDM KFPB, penyusunan Surat Perintah Lembur (SPL) dan pemilihan peserta diajukan oleh atasan langsung (Supervisor/SPV ke atas).
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Akun Anda tercatat sebagai tingkat Pelaksana. Pengajuan SPL dan penunjukan peserta dilakukan oleh atasan (minimal Supervisor / SPV).
                     </p>
                 </div>
                 <div class="pt-1">
@@ -539,7 +532,7 @@ function getStatusSeverity(row) {
                         label="Buka Riwayat Penugasan SPL"
                         icon="pi pi-history"
                         size="small"
-                        class="!bg-[#005BAC] hover:!bg-[#004280] !border-[#005BAC] !text-white min-h-[44px] text-xs font-semibold"
+                        class="!bg-[#005BAC] hover:!bg-[#004280] !border-[#005BAC] !text-white min-h-[44px] text-sm font-semibold"
                         @click="switchTab('history')"
                     />
                 </div>
@@ -551,11 +544,11 @@ function getStatusSeverity(row) {
             >
                 <div class="px-5 sm:px-7 py-4 border-b border-slate-200/80 flex items-center justify-between gap-3">
                     <div>
-                        <h2 class="font-bold text-sm sm:text-base tracking-tight text-slate-900">
+                        <h2 class="font-bold text-base tracking-tight text-slate-900">
                             Form Pengajuan Lembur Baru
                         </h2>
-                        <p class="text-xs text-slate-600 mt-0.5">
-                            Rencana lembur harus diajukan sebelum pelaksanaan dan disetujui berjenjang.
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                            Diajukan sebelum pelaksanaan dengan persetujuan berjenjang.
                         </p>
                     </div>
                 </div>
@@ -565,7 +558,7 @@ function getStatusSeverity(row) {
                     <div
                         v-if="Object.keys(form.errors).length > 0"
                         role="alert"
-                        class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm space-y-1"
+                        class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-sm space-y-1"
                     >
                         <div class="font-bold flex items-center gap-2">
                             <i class="pi pi-exclamation-triangle text-rose-700" aria-hidden="true" />
@@ -580,24 +573,24 @@ function getStatusSeverity(row) {
 
                     <!-- 1. Identitas Pengaju Lembur -->
                     <section class="space-y-2">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                        <h3 class="text-sm font-bold text-slate-800">
                             Identitas Pengaju Lembur
                         </h3>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
                             <div>
-                                <span class="text-[11px] uppercase font-bold text-slate-600 tracking-wider">NPP / NIP Pengaju</span>
+                                <span class="text-xs font-semibold text-slate-600">NPP / NIP Pengaju</span>
                                 <p class="text-sm font-bold font-mono text-slate-900 mt-0.5">
                                     {{ authEmployee?.nip || '-' }}
                                 </p>
                             </div>
                             <div>
-                                <span class="text-[11px] uppercase font-bold text-slate-600 tracking-wider">Nama Pegawai</span>
+                                <span class="text-xs font-semibold text-slate-600">Nama Pegawai</span>
                                 <p class="text-sm font-bold text-slate-900 mt-0.5">
                                     {{ authEmployee?.name || '-' }}
                                 </p>
                             </div>
-                            <div class="sm:col-span-2 pt-2 border-t border-slate-200/70 flex items-center gap-2 text-xs text-slate-700">
+                            <div class="sm:col-span-2 pt-2 border-t border-slate-200/70 flex items-center gap-2 text-xs sm:text-sm text-slate-700">
                                 <i class="pi pi-briefcase text-slate-600" aria-hidden="true" />
                                 <span>
                                     {{ authEmployee?.division || 'PT Kimia Farma Plant Banjaran' }}
@@ -611,16 +604,16 @@ function getStatusSeverity(row) {
 
                     <!-- 2. Rencana Lembur -->
                     <section class="space-y-3.5">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                        <h3 class="text-sm font-bold text-slate-800">
                             Rencana Lembur
                         </h3>
 
-                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-slate-800 space-y-1.5">
-                            <p class="font-bold text-[#004280] flex items-center gap-1.5">
-                                <i class="pi pi-info-circle" aria-hidden="true" />
-                                <span>Ketentuan Pengajuan Lembur KFPB:</span>
-                            </p>
-                            <ul class="list-disc list-inside space-y-1 pl-1 text-slate-700">
+                        <details class="bg-blue-50/80 border border-blue-200 rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-800">
+                            <summary class="font-semibold text-[#004280] cursor-pointer py-1 flex items-center gap-2 select-none">
+                                <i class="pi pi-info-circle text-sm shrink-0" aria-hidden="true" />
+                                <span>Ketentuan Pengajuan Lembur KFPB (ACC &amp; Batas Waktu)</span>
+                            </summary>
+                            <ul class="mt-2.5 list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
                                 <li>ACC 1: Asman / Pgs. Asman (wajib diisi)</li>
                                 <li>ACC 2: Manager / Pgs. Manager (wajib untuk lembur Sabtu/Minggu/Hari Libur)</li>
                                 <li>ACC terakhir: Asman Pengendalian Proses Produksi (PPIC)</li>
@@ -629,11 +622,11 @@ function getStatusSeverity(row) {
                                     Tidak bisa membuat lembur backdate. Untuk lembur mendadak, ajukan Memo Lembur manual minimal dari Asman &amp; PPIC.
                                 </li>
                             </ul>
-                        </div>
+                        </details>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div class="space-y-1.5 sm:col-span-2">
-                                <span id="overtime-type-label" class="text-xs font-semibold text-slate-700 block">
+                                <span id="overtime-type-label" class="text-sm font-semibold text-slate-700 block">
                                     Jenis Lembur <span class="text-rose-700">*</span>
                                 </span>
                                 <Select
@@ -736,7 +729,7 @@ function getStatusSeverity(row) {
 
                     <!-- 3. Pejabat Penyetuju (ACC Lembur) -->
                     <section class="space-y-3">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                        <h3 class="text-sm font-bold text-slate-800">
                             Pejabat Penyetuju (ACC Lembur)
                         </h3>
                         <small v-if="form.errors.supervisors" class="text-rose-700 font-medium block">
@@ -745,7 +738,7 @@ function getStatusSeverity(row) {
 
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                             <div v-for="(_, idx) in [0, 1, 2]" :key="idx" class="space-y-1.5">
-                                <span :id="`supervisor_label_${idx + 1}`" class="text-xs font-semibold text-slate-700 block">
+                                <span :id="`supervisor_label_${idx + 1}`" class="text-sm font-semibold text-slate-700 block">
                                     ACC {{ idx + 1 }}
                                     <span v-if="idx === 0" class="text-rose-700">*</span>
                                     <span v-else class="text-slate-600 font-normal">(opsional)</span>
@@ -770,9 +763,9 @@ function getStatusSeverity(row) {
                     <!-- 4. Daftar Peserta Lembur -->
                     <section class="space-y-3">
                         <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                            <h3 class="text-sm font-bold text-slate-800">
                                 Daftar Peserta Lembur
-                                <span class="text-slate-600 font-normal normal-case ml-1.5">({{ form.participants.length }}/30)</span>
+                                <span class="text-xs text-slate-600 font-normal ml-1.5">({{ form.participants.length }}/30)</span>
                             </h3>
                         </div>
                         <small v-if="form.errors.participants" class="text-rose-700 font-medium block">
@@ -786,11 +779,11 @@ function getStatusSeverity(row) {
                                 class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3"
                             >
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="text-xs font-bold text-slate-700">Pegawai {{ idx + 1 }}</span>
+                                    <span class="text-sm font-bold text-slate-800">Pegawai {{ idx + 1 }}</span>
                                     <button
                                         v-if="form.participants.length > 1"
                                         type="button"
-                                        class="inline-flex items-center gap-1.5 px-2.5 min-h-[44px] -my-2 rounded-lg text-xs font-semibold text-rose-700 hover:text-rose-900 hover:bg-rose-50 transition-colors cursor-pointer"
+                                        class="inline-flex items-center gap-1.5 px-2.5 min-h-[44px] -my-2 rounded-lg text-sm font-semibold text-rose-700 hover:text-rose-900 hover:bg-rose-50 transition-colors cursor-pointer"
                                         @click="removeParticipant(idx)"
                                     >
                                         <i class="pi pi-trash text-xs" aria-hidden="true" />
@@ -800,7 +793,7 @@ function getStatusSeverity(row) {
 
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                     <div class="space-y-1.5">
-                                        <span :id="`participant_nip_label_${idx}`" class="text-xs font-semibold text-slate-700 block">
+                                        <span :id="`participant_nip_label_${idx}`" class="text-sm font-semibold text-slate-700 block">
                                             Pilih Pegawai <span class="text-rose-700">*</span>
                                         </span>
                                         <Select
@@ -821,7 +814,7 @@ function getStatusSeverity(row) {
                                     </div>
 
                                     <div class="space-y-1.5">
-                                        <label :for="`participant_task_${idx}`" class="text-xs font-semibold text-slate-700 block">
+                                        <label :for="`participant_task_${idx}`" class="text-sm font-semibold text-slate-700 block">
                                             Uraian Tugas Lembur <span class="text-rose-700">*</span>
                                         </label>
                                         <InputText
@@ -849,7 +842,7 @@ function getStatusSeverity(row) {
                                 severity="secondary"
                                 outlined
                                 size="small"
-                                class="min-h-[44px] !text-slate-700 text-xs font-semibold"
+                                class="min-h-[44px] !text-slate-700 text-sm font-semibold"
                                 :disabled="form.participants.length >= 30"
                                 @click="addParticipant"
                             />
@@ -897,10 +890,10 @@ function getStatusSeverity(row) {
                             <i class="pi pi-history text-base" aria-hidden="true" />
                         </div>
                         <div>
-                            <h2 class="font-bold text-sm sm:text-base text-slate-900 tracking-tight">
+                            <h2 class="font-bold text-base text-slate-900 tracking-tight">
                                 {{ canCreateOvertime ? 'Riwayat Pengajuan Lembur Saya' : 'Riwayat Penugasan Lembur Saya' }}
                             </h2>
-                            <p class="text-xs text-slate-600">
+                            <p class="text-xs sm:text-sm text-slate-600">
                                 Menampilkan {{ recentOvertime.length }} pengajuan lembur terbaru
                             </p>
                         </div>
@@ -915,7 +908,7 @@ function getStatusSeverity(row) {
                         outlined
                         :loading="isRefreshingHistory"
                         :disabled="isRefreshingHistory"
-                        class="min-h-[44px] text-xs !text-slate-700"
+                        class="min-h-[44px] text-sm !text-slate-700"
                         @click="refreshHistory"
                     />
                 </div>
@@ -963,8 +956,8 @@ function getStatusSeverity(row) {
                             <i class="pi pi-inbox text-xl" aria-hidden="true" />
                         </div>
                         <div class="space-y-1 max-w-md mx-auto">
-                            <p class="text-sm font-bold text-slate-900">Belum Ada Riwayat Pengajuan Lembur</p>
-                            <p class="text-xs text-slate-600">
+                            <p class="text-base font-bold text-slate-900">Belum Ada Riwayat Pengajuan Lembur</p>
+                            <p class="text-sm text-slate-600">
                                 {{ canCreateOvertime
                                     ? 'Surat Perintah Lembur (SPL) yang Anda ajukan akan langsung tampil di sini setelah tersimpan.'
                                     : 'Penugasan lembur yang didaftarkan oleh atasan unit kerja akan tampil pada daftar ini.' }}
@@ -984,7 +977,7 @@ function getStatusSeverity(row) {
 
                     <!-- Empty State Hasil Filter -->
                     <div v-else-if="filteredOvertime.length === 0" class="text-center py-8 px-4 space-y-3">
-                        <p class="text-sm font-semibold text-slate-800">Tidak ada riwayat lembur yang cocok dengan filter pencarian.</p>
+                        <p class="text-base font-bold text-slate-900">Tidak ada riwayat lembur yang cocok dengan filter pencarian.</p>
                         <Button
                             type="button"
                             label="Reset Filter"
@@ -1015,32 +1008,32 @@ function getStatusSeverity(row) {
                             >
                                 <Column field="code" header="Kode SPL" sortable style="min-width: 120px">
                                     <template #body="{ data }">
-                                        <span class="font-mono font-bold text-xs text-[#005BAC]">
+                                        <span class="font-mono font-bold text-sm text-[#005BAC]">
                                             {{ data.code }}
                                         </span>
-                                        <span v-if="data.legacy_id" class="block font-mono text-[11px] text-slate-600">
+                                        <span v-if="data.legacy_id" class="block font-mono text-xs text-slate-600">
                                             #{{ data.legacy_id }}
                                         </span>
                                     </template>
                                 </Column>
                                 <Column field="request_date" header="Tgl Pengajuan" sortable style="min-width: 115px">
                                     <template #body="{ data }">
-                                        <span class="font-mono text-xs text-slate-800 whitespace-nowrap">{{ data.request_date }}</span>
+                                        <span class="font-mono text-sm text-slate-800 whitespace-nowrap">{{ data.request_date }}</span>
                                     </template>
                                 </Column>
                                 <Column field="type_label" header="Jenis Lembur" sortable style="min-width: 150px">
                                     <template #body="{ data }">
-                                        <span class="font-semibold text-slate-900 text-xs sm:text-sm">{{ data.type_label }}</span>
+                                        <span class="font-semibold text-slate-900 text-sm">{{ data.type_label }}</span>
                                     </template>
                                 </Column>
                                 <Column field="raw_start_date" header="Tgl Lembur" sortable style="min-width: 110px">
                                     <template #body="{ data }">
-                                        <span class="font-mono text-xs text-slate-800 whitespace-nowrap">{{ data.start_date }}</span>
+                                        <span class="font-mono text-sm text-slate-800 whitespace-nowrap">{{ data.start_date }}</span>
                                     </template>
                                 </Column>
                                 <Column header="Jam" style="min-width: 115px">
                                     <template #body="{ data }">
-                                        <span class="font-mono text-xs text-slate-800 whitespace-nowrap">
+                                        <span class="font-mono text-sm text-slate-800 whitespace-nowrap">
                                             {{ data.start_time }} - {{ data.end_time }}
                                         </span>
                                     </template>
@@ -1061,7 +1054,7 @@ function getStatusSeverity(row) {
                                                 v-if="data.can_verify"
                                                 :href="`/lembur/verifikasi/${data.id}`"
                                                 :aria-label="`Verifikasi SPL ${data.code} tanggal ${data.start_date}`"
-                                                class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-lg bg-[#005BAC] hover:bg-[#004280] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                                                class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-lg bg-[#005BAC] hover:bg-[#004280] text-white text-sm font-semibold transition-colors whitespace-nowrap"
                                             >
                                                 <i class="pi pi-file-edit text-xs" aria-hidden="true" />
                                                 <span>Verifikasi</span>
@@ -1074,7 +1067,7 @@ function getStatusSeverity(row) {
                                                 severity="secondary"
                                                 outlined
                                                 :aria-label="`Detail ${data.code} tanggal ${data.start_date}`"
-                                                class="min-h-[44px] text-xs !text-slate-700"
+                                                class="min-h-[44px] text-sm !text-slate-700"
                                                 @click="showDetail(data.id)"
                                             />
                                         </div>
@@ -1100,7 +1093,7 @@ function getStatusSeverity(row) {
                                                         #{{ req.legacy_id }}
                                                     </span>
                                                 </div>
-                                                <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">
+                                                <p class="text-sm font-bold text-slate-900 mt-0.5">
                                                     {{ req.type_label }}
                                                 </p>
                                             </div>
@@ -1111,14 +1104,14 @@ function getStatusSeverity(row) {
                                             />
                                         </div>
 
-                                        <div class="space-y-0.5 text-xs text-slate-700">
+                                        <div class="space-y-0.5 text-sm text-slate-700">
                                             <p>
                                                 <span class="font-semibold text-slate-800">Tgl Lembur:</span>
                                                 <span class="font-mono ml-1">{{ req.start_date }}</span>
                                                 <span class="mx-1.5 text-slate-600">&bull;</span>
                                                 <span class="font-mono">{{ req.start_time }} - {{ req.end_time }}</span>
                                             </p>
-                                            <p class="text-slate-600">
+                                            <p class="text-xs sm:text-sm text-slate-600">
                                                 <span>Diajukan {{ req.request_date }}</span>
                                                 <span class="mx-1.5">&bull;</span>
                                                 <span>{{ req.participant_count }} peserta</span>
@@ -1131,7 +1124,7 @@ function getStatusSeverity(row) {
                                             v-if="req.can_verify"
                                             :href="`/lembur/verifikasi/${req.id}`"
                                             :aria-label="`Verifikasi SPL ${req.code} tanggal ${req.start_date}`"
-                                            class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-lg bg-[#005BAC] hover:bg-[#004280] text-white text-xs font-semibold transition-colors"
+                                            class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-lg bg-[#005BAC] hover:bg-[#004280] text-white text-sm font-semibold transition-colors"
                                         >
                                             <i class="pi pi-file-edit text-xs" aria-hidden="true" />
                                             <span>Verifikasi</span>
@@ -1144,7 +1137,7 @@ function getStatusSeverity(row) {
                                             severity="secondary"
                                             outlined
                                             :aria-label="`Detail ${req.code} tanggal ${req.start_date}`"
-                                            class="min-h-[44px] text-xs !text-slate-700"
+                                            class="min-h-[44px] text-sm !text-slate-700"
                                             @click="showDetail(req.id)"
                                         />
                                     </div>
@@ -1164,7 +1157,7 @@ function getStatusSeverity(row) {
                                     severity="secondary"
                                     outlined
                                     :disabled="responsivePage <= 1"
-                                    class="min-h-[44px] text-xs !text-slate-700"
+                                    class="min-h-[44px] text-xs sm:text-sm !text-slate-700"
                                     @click="responsivePage--"
                                 />
                                 <span class="text-xs font-mono text-slate-700">
@@ -1179,7 +1172,7 @@ function getStatusSeverity(row) {
                                     severity="secondary"
                                     outlined
                                     :disabled="responsivePage >= responsiveTotalPages"
-                                    class="min-h-[44px] text-xs !text-slate-700"
+                                    class="min-h-[44px] text-xs sm:text-sm !text-slate-700"
                                     @click="responsivePage++"
                                 />
                             </div>
@@ -1205,32 +1198,32 @@ function getStatusSeverity(row) {
             <div v-else-if="detailData" class="space-y-5 text-sm">
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 bg-slate-50/80 p-4 rounded-xl border border-slate-200">
                     <div>
-                        <p class="text-[11px] text-slate-600 font-bold uppercase">Kode SPL</p>
-                        <p class="font-mono font-bold text-[#005BAC] text-xs sm:text-sm mt-0.5">
+                        <p class="text-xs font-semibold text-slate-600">Kode SPL</p>
+                        <p class="font-mono font-bold text-[#005BAC] text-sm mt-0.5">
                             {{ detailData.code }}
-                            <span v-if="detailData.legacy_id" class="text-[11px] text-slate-600 font-normal ml-1">
+                            <span v-if="detailData.legacy_id" class="text-xs text-slate-600 font-normal ml-1">
                                 (#{{ detailData.legacy_id }})
                             </span>
                         </p>
                     </div>
                     <div>
-                        <p class="text-[11px] text-slate-600 font-bold uppercase">Jenis Lembur</p>
+                        <p class="text-xs font-semibold text-slate-600">Jenis Lembur</p>
                         <p class="font-semibold text-slate-900 mt-0.5">{{ detailData.type_label }}</p>
                     </div>
                     <div>
-                        <p class="text-[11px] text-slate-600 font-bold uppercase">Tanggal Lembur</p>
+                        <p class="text-xs font-semibold text-slate-600">Tanggal Lembur</p>
                         <p class="font-mono font-medium text-slate-900 mt-0.5">{{ detailData.start_date }}</p>
                     </div>
                     <div>
-                        <p class="text-[11px] text-slate-600 font-bold uppercase">Tgl Pengajuan</p>
+                        <p class="text-xs font-semibold text-slate-600">Tgl Pengajuan</p>
                         <p class="font-mono font-medium text-slate-900 mt-0.5">{{ detailData.request_date }}</p>
                     </div>
                     <div>
-                        <p class="text-[11px] text-slate-600 font-bold uppercase">Jam Rencana</p>
+                        <p class="text-xs font-semibold text-slate-600">Jam Rencana</p>
                         <p class="font-mono font-medium text-slate-900 mt-0.5">{{ detailData.start_time }} - {{ detailData.end_time }}</p>
                     </div>
                     <div>
-                        <p class="text-[11px] text-slate-600 font-bold uppercase">Status Pengajuan</p>
+                        <p class="text-xs font-semibold text-slate-600">Status Pengajuan</p>
                         <div class="mt-1">
                             <Tag :value="detailData.status_label" :severity="getStatusSeverity(detailData.approval_status)" class="text-xs" />
                         </div>
@@ -1239,7 +1232,7 @@ function getStatusSeverity(row) {
 
                 <div>
                     <div class="flex items-center justify-between mb-2.5">
-                        <p class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                        <p class="text-sm font-bold text-slate-800">
                             Alur Persetujuan Atasan (ACC 1 - 3)
                         </p>
                         <span class="text-xs text-slate-600 font-medium">
@@ -1262,27 +1255,27 @@ function getStatusSeverity(row) {
                         >
                             <div class="flex items-center justify-between gap-1.5 pb-2 border-b border-slate-100">
                                 <span
-                                    class="text-[11px] font-bold uppercase tracking-wide flex items-center gap-1"
+                                    class="text-xs font-bold flex items-center gap-1"
                                     :class="s.status === 1 ? 'text-emerald-800' : (s.status_label === 'Menunggu' ? 'text-amber-800' : 'text-slate-700')"
                                 >
-                                    <i class="pi pi-user-check text-[11px]" aria-hidden="true" />
+                                    <i class="pi pi-user-check text-xs" aria-hidden="true" />
                                     {{ s.level_label }}
                                 </span>
                                 <Tag
                                     :value="s.status_label"
                                     :severity="s.status === 1 ? 'success' : (s.status === 2 ? 'danger' : (s.status_label === 'Menunggu Antrean' ? 'secondary' : 'warn'))"
-                                    class="text-[11px] px-1.5 py-0.5"
+                                    class="text-xs px-2 py-0.5"
                                 />
                             </div>
 
                             <div class="space-y-0.5">
-                                <p class="font-bold text-slate-900 text-xs leading-snug line-clamp-1" :title="s.name">{{ s.name }}</p>
-                                <p class="text-[11px] text-slate-600 font-mono">{{ s.nip }}</p>
-                                <p class="text-[11px] text-slate-700 truncate" :title="s.position">{{ s.position }}</p>
+                                <p class="font-bold text-slate-900 text-sm leading-snug line-clamp-1" :title="s.name">{{ s.name }}</p>
+                                <p class="text-xs text-slate-600 font-mono">{{ s.nip }}</p>
+                                <p class="text-xs text-slate-700 truncate" :title="s.position">{{ s.position }}</p>
                             </div>
 
-                            <div v-if="s.approved_at" class="text-[11px] text-slate-600 pt-1.5 border-t border-slate-100 flex items-center gap-1">
-                                <i class="pi pi-clock text-[10px]" aria-hidden="true" />
+                            <div v-if="s.approved_at" class="text-xs text-slate-600 pt-1.5 border-t border-slate-100 flex items-center gap-1">
+                                <i class="pi pi-clock text-xs" aria-hidden="true" />
                                 <span>{{ s.approved_at }}</span>
                             </div>
                         </div>
@@ -1294,18 +1287,18 @@ function getStatusSeverity(row) {
                 </div>
 
                 <div v-if="detailData.approval_notes" class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
-                    <p class="text-xs font-bold text-amber-800 uppercase">Catatan Atasan</p>
-                    <p class="text-xs sm:text-sm text-amber-900 mt-1">{{ detailData.approval_notes }}</p>
+                    <p class="text-xs font-bold text-amber-800">Catatan Atasan</p>
+                    <p class="text-sm text-amber-900 mt-1">{{ detailData.approval_notes }}</p>
                 </div>
 
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2.5">
+                    <p class="text-sm font-bold text-slate-800 mb-2.5">
                         Daftar Peserta Lembur ({{ detailData.participants?.length ?? 0 }} orang)
                     </p>
                     <div class="border border-slate-200 rounded-xl overflow-x-auto">
-                        <table class="w-full text-xs min-w-[460px]">
+                        <table class="w-full text-sm min-w-[460px]">
                             <caption class="sr-only">Daftar Peserta Lembur untuk {{ detailData.code }}</caption>
-                            <thead class="bg-slate-50 border-b border-slate-200">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-xs">
                                 <tr>
                                     <th scope="col" class="px-3 py-2 text-left font-semibold text-slate-700">NPP/NIP</th>
                                     <th scope="col" class="px-3 py-2 text-left font-semibold text-slate-700">Nama Pegawai</th>

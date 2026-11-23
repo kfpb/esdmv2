@@ -569,7 +569,7 @@ function handleExportPdf() {
             <div class="space-y-1 min-w-0">
                 <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600">
                     <Link href="/absensi" class="hover:text-[#005BAC] flex items-center gap-1 py-0.5">
-                        <i class="pi pi-calendar-check text-[11px]" aria-hidden="true" />
+                        <i class="pi pi-calendar-check text-xs" aria-hidden="true" />
                         <span>Presensi</span>
                     </Link>
                     <span aria-hidden="true">/</span>
@@ -594,14 +594,14 @@ function handleExportPdf() {
                         Akses Atasan
                     </span>
                 </h1>
-                <p class="text-xs sm:text-sm text-slate-600">
-                    Rekapitulasi jam diajukan, realisasi jam lembur, jam hitung terverifikasi, dan nominal sesuai standar eSDM KFPB.
+                <p class="text-sm text-slate-600">
+                    Rekapitulasi jam diajukan, realisasi, jam hitung terverifikasi, dan nominal lembur.
                 </p>
             </div>
 
             <Link
                 href="/lembur/ajukan"
-                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition-colors shrink-0 self-start sm:self-auto"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors shrink-0 self-start sm:self-auto"
             >
                 <i class="pi pi-arrow-left text-xs" aria-hidden="true" />
                 <span>Pengajuan &amp; Riwayat SPL</span>
@@ -613,7 +613,7 @@ function handleExportPdf() {
             <!-- 1. Total Jam Diajukan -->
             <div class="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs flex items-start justify-between gap-3">
                 <div class="min-w-0 space-y-1">
-                    <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wider block">
+                    <span class="text-xs font-semibold text-slate-600 block">
                         Total Jam Diajukan
                     </span>
                     <span class="text-xl font-bold font-mono text-slate-900 block">
@@ -631,7 +631,7 @@ function handleExportPdf() {
             <!-- 2. Total Jam Realisasi -->
             <div class="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs flex items-start justify-between gap-3">
                 <div class="min-w-0 space-y-1">
-                    <span class="text-[11px] font-bold text-[#005BAC] uppercase tracking-wider block">
+                    <span class="text-xs font-semibold text-[#005BAC] block">
                         Total Jam Realisasi
                     </span>
                     <span class="text-xl font-bold font-mono text-[#004280] block">
@@ -649,7 +649,7 @@ function handleExportPdf() {
             <!-- 3. Total Jam Real (After Break) -->
             <div class="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs flex items-start justify-between gap-3">
                 <div class="min-w-0 space-y-1">
-                    <span class="text-[11px] font-bold text-amber-800 uppercase tracking-wider block">
+                    <span class="text-xs font-semibold text-amber-800 block">
                         Total Jam Real (After)
                     </span>
                     <span class="text-xl font-bold font-mono text-amber-800 block">
@@ -667,7 +667,7 @@ function handleExportPdf() {
             <!-- 4. Jam Hitung & Nominal (Focal KPI) -->
             <div class="bg-white p-4 rounded-xl border border-slate-200 border-t-4 border-t-[#005BAC] shadow-xs flex items-start justify-between gap-3">
                 <div class="min-w-0 space-y-1">
-                    <span class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider block">
+                    <span class="text-xs font-semibold text-emerald-800 block">
                         Jam Hitung &amp; Nominal
                     </span>
                     <span class="text-xl font-bold font-mono text-emerald-800 block">
@@ -677,7 +677,7 @@ function handleExportPdf() {
                         {{ formatRupiah(summary.total_overtime_amount) }} ({{ summary.verified_count }} terverifikasi)
                     </span>
                     <span v-else class="text-xs text-slate-600 block">
-                        {{ summary.verified_count }} terverifikasi / Nominal Rp menunggu Master Tarif Gaji
+                        {{ summary.verified_count }} terverifikasi (nominal menunggu Master Tarif Gaji)
                     </span>
                 </div>
                 <div class="size-9 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-800 shrink-0">
@@ -697,12 +697,9 @@ function handleExportPdf() {
                         <i class="pi pi-sliders-h text-base" aria-hidden="true" />
                     </div>
                     <div class="min-w-0">
-                        <h2 class="font-bold text-sm sm:text-base text-slate-900 tracking-tight">
+                        <h2 class="font-bold text-base text-slate-900 tracking-tight">
                             Filter Periode &amp; Pegawai
                         </h2>
-                        <p class="text-xs text-slate-600">
-                            Pilih pegawai, rentang tanggal pelaksanaan lembur, atau rentang cepat.
-                        </p>
                     </div>
                 </div>
 
@@ -732,7 +729,7 @@ function handleExportPdf() {
                         Bulan Ini
                     </button>
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-2 min-h-[44px] rounded-lg bg-slate-100 text-slate-700 text-xs font-mono font-semibold border border-slate-200">
-                        <i class="pi pi-calendar text-[11px] text-[#005BAC]" aria-hidden="true" />
+                        <i class="pi pi-calendar text-xs text-[#005BAC]" aria-hidden="true" />
                         <span>{{ activePeriodLabel }}</span>
                     </span>
                 </div>
@@ -742,7 +739,7 @@ function handleExportPdf() {
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
                     <!-- Pegawai -->
                     <div class="min-w-0 sm:col-span-2 lg:col-span-2">
-                        <span id="overtime-filter-nip-label" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        <span id="overtime-filter-nip-label" class="block text-sm font-semibold text-slate-700 mb-1.5">
                             Nama Pegawai
                         </span>
                         <Select
@@ -759,7 +756,7 @@ function handleExportPdf() {
                         />
                         <div
                             v-else
-                            class="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold text-slate-800 flex items-center truncate"
+                            class="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 flex items-center truncate"
                         >
                             {{ targetEmployee.name }} ({{ targetEmployee.nip }})
                         </div>
@@ -767,7 +764,7 @@ function handleExportPdf() {
 
                     <!-- Tanggal Awal -->
                     <div class="min-w-0">
-                        <label for="overtime-filter-start-date" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        <label for="overtime-filter-start-date" class="block text-sm font-semibold text-slate-700 mb-1.5">
                             Tanggal Awal
                         </label>
                         <DatePicker
@@ -788,7 +785,7 @@ function handleExportPdf() {
 
                     <!-- Tanggal Akhir -->
                     <div class="min-w-0">
-                        <label for="overtime-filter-end-date" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        <label for="overtime-filter-end-date" class="block text-sm font-semibold text-slate-700 mb-1.5">
                             Tanggal Akhir
                         </label>
                         <DatePicker
@@ -810,7 +807,7 @@ function handleExportPdf() {
 
                 <!-- Baris Aksi & Identitas Pegawai -->
                 <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-600 min-w-0">
                         <span>
                             Pegawai:
                             <span class="font-bold text-slate-900">{{ targetEmployee.name }}</span>
@@ -818,7 +815,7 @@ function handleExportPdf() {
                             <span v-if="targetEmployee.division"> &bull; {{ targetEmployee.division }}</span>
                             <span v-if="targetEmployee.position"> &bull; {{ targetEmployee.position }}</span>
                         </span>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 font-semibold">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-xs text-slate-700 font-semibold">
                             {{ isAtasan ? 'Skema Hitung: Atasan (Jam Real After)' : 'Skema Hitung: Pelaksana (Indeks 1.5x / 2x / 3x / 4x)' }}
                         </span>
                     </div>
@@ -832,7 +829,7 @@ function handleExportPdf() {
                             outlined
                             size="small"
                             :disabled="isLoadingReport"
-                            class="min-h-[44px] !text-slate-700 text-xs sm:text-sm flex-1 sm:flex-initial"
+                            class="min-h-[44px] !text-slate-700 text-sm flex-1 sm:flex-initial"
                             @click="resetFilter"
                         />
                         <Button
@@ -842,7 +839,7 @@ function handleExportPdf() {
                             size="small"
                             :loading="isLoadingReport"
                             :disabled="isLoadingReport"
-                            class="!bg-[#005BAC] hover:!bg-[#004280] !border-[#005BAC] !text-white min-h-[44px] px-5 text-xs sm:text-sm font-semibold flex-1 sm:flex-initial"
+                            class="!bg-[#005BAC] hover:!bg-[#004280] !border-[#005BAC] !text-white min-h-[44px] px-5 text-sm font-semibold flex-1 sm:flex-initial"
                         />
                     </div>
                 </div>
@@ -861,10 +858,10 @@ function handleExportPdf() {
                         <i class="pi pi-list-check text-base" aria-hidden="true" />
                     </div>
                     <div class="min-w-0">
-                        <h2 class="font-bold text-sm sm:text-base text-slate-900 tracking-tight">
+                        <h2 class="font-bold text-base text-slate-900 tracking-tight">
                             Rincian Pelaksanaan &amp; Perhitungan Lembur
                         </h2>
-                        <p class="text-xs text-slate-600">
+                        <p class="text-xs sm:text-sm text-slate-600">
                             Menampilkan {{ filteredRecords.length }} dari {{ records.length }} data pada tab aktif periode {{ activePeriodLabel }}.
                         </p>
                     </div>
@@ -921,7 +918,7 @@ function handleExportPdf() {
                     :aria-selected="String(filterForm.mode === tab.key)"
                     :tabindex="filterForm.mode === tab.key ? 0 : -1"
                     :class="[
-                        'inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-semibold whitespace-nowrap border transition-colors cursor-pointer shrink-0',
+                        'inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap border transition-colors cursor-pointer shrink-0',
                         filterForm.mode === tab.key
                             ? 'bg-[#005BAC] text-white border-[#005BAC]'
                             : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100',
@@ -932,7 +929,7 @@ function handleExportPdf() {
                     <span>{{ tab.label }}</span>
                     <span
                         :class="[
-                            'px-1.5 py-0.5 rounded-md font-mono text-[11px] font-bold',
+                            'px-1.5 py-0.5 rounded-md font-mono text-xs font-bold',
                             filterForm.mode === tab.key
                                 ? 'bg-white/20 text-white'
                                 : 'bg-slate-100 text-slate-700',
@@ -993,8 +990,8 @@ function handleExportPdf() {
                         <i class="pi pi-inbox text-xl" aria-hidden="true" />
                     </div>
                     <div class="space-y-1 max-w-md mx-auto">
-                        <p class="text-sm font-bold text-slate-900">Belum Ada Data Lembur pada Filter Ini</p>
-                        <p class="text-xs text-slate-600">
+                        <p class="text-base font-bold text-slate-900">Belum Ada Data Lembur pada Filter Ini</p>
+                        <p class="text-sm text-slate-600">
                             Coba ubah tab status, pilih rentang tanggal lain, atau kembalikan ke periode bulan berjalan.
                         </p>
                     </div>
@@ -1014,8 +1011,8 @@ function handleExportPdf() {
                         <i class="pi pi-search text-xl" aria-hidden="true" />
                     </div>
                     <div class="space-y-1 max-w-md mx-auto">
-                        <p class="text-sm font-bold text-slate-900">Tidak Ada Data yang Cocok dengan Pencarian</p>
-                        <p class="text-xs text-slate-600">
+                        <p class="text-base font-bold text-slate-900">Tidak Ada Data yang Cocok dengan Pencarian</p>
+                        <p class="text-sm text-slate-600">
                             Ubah kata kunci pencarian atau pilih semua jenis lembur untuk menampilkan kembali seluruh baris.
                         </p>
                     </div>
@@ -1059,13 +1056,13 @@ function handleExportPdf() {
                             <Column field="date" header="Tanggal &amp; SPL" sortable style="min-width: 9rem">
                                 <template #body="{ data }">
                                     <div class="space-y-0.5">
-                                        <span class="font-bold text-slate-900 text-xs block">
+                                        <span class="font-bold text-slate-900 text-sm block">
                                             {{ data.day_name }}, {{ data.formatted_date }}
                                         </span>
-                                        <span class="font-mono text-[11px] font-semibold text-[#005BAC] block">
+                                        <span class="font-mono text-xs font-semibold text-[#005BAC] block">
                                             {{ data.spl_code }}
                                         </span>
-                                        <span v-if="data.request_date !== '-'" class="text-[11px] text-slate-600 block">
+                                        <span v-if="data.request_date !== '-'" class="text-xs text-slate-600 block">
                                             Ajuan: {{ data.request_date }}
                                         </span>
                                     </div>
@@ -1083,10 +1080,10 @@ function handleExportPdf() {
                             <Column field="planned_hours" header="Jam Diajukan" sortable style="min-width: 7.5rem">
                                 <template #body="{ data }">
                                     <div v-if="data.planned_hours > 0" class="space-y-0.5">
-                                        <span class="font-mono font-bold text-slate-900 text-xs block">
+                                        <span class="font-mono font-bold text-slate-900 text-sm block">
                                             {{ formatHours(data.planned_hours) }} Jam
                                         </span>
-                                        <span class="font-mono text-[11px] text-slate-600 block">
+                                        <span class="font-mono text-xs text-slate-600 block">
                                             {{ data.planned_start }} - {{ data.planned_end }}
                                         </span>
                                     </div>
@@ -1097,16 +1094,16 @@ function handleExportPdf() {
                             <Column field="real_hours" header="Realisasi Lembur" sortable style="min-width: 9.5rem">
                                 <template #body="{ data }">
                                     <div v-if="data.real_hours > 0" class="space-y-0.5">
-                                        <span class="font-mono font-bold text-slate-900 text-xs block">
+                                        <span class="font-mono font-bold text-slate-900 text-sm block">
                                             {{ formatHours(data.real_hours) }} Jam
                                         </span>
-                                        <span class="font-mono text-[11px] text-slate-600 block">
+                                        <span class="font-mono text-xs text-slate-600 block">
                                             {{ data.real_date_start_short }} {{ data.effective_in }} - {{ data.real_date_end_short }} {{ data.effective_out }}
                                         </span>
                                         <span
                                             v-if="formatDeltaText(data.delta_hours)"
                                             :class="[
-                                                'font-mono text-[11px] font-semibold block',
+                                                'font-mono text-xs font-semibold block',
                                                 data.delta_hours >= 0 ? 'text-emerald-800' : 'text-rose-700',
                                             ]"
                                         >
@@ -1138,7 +1135,7 @@ function handleExportPdf() {
 
                             <Column field="task_description" header="Tugas Lembur" style="min-width: 11rem; max-width: 15rem">
                                 <template #body="{ data }">
-                                    <p class="text-xs text-slate-700 line-clamp-2" :title="data.task_description">
+                                    <p class="text-sm text-slate-700 line-clamp-2" :title="data.task_description">
                                         {{ data.task_description }}
                                     </p>
                                 </template>
@@ -1147,10 +1144,10 @@ function handleExportPdf() {
                             <Column field="counted_hours" header="Jam Hitung" sortable style="min-width: 6.5rem" class="text-right">
                                 <template #body="{ data }">
                                     <div v-if="data.is_verified" class="space-y-0.5">
-                                        <span class="font-mono font-bold text-[#005BAC] text-xs block">
+                                        <span class="font-mono font-bold text-[#005BAC] text-sm block">
                                             {{ formatHours(data.counted_hours) }} Jam
                                         </span>
-                                        <span class="text-[11px] text-slate-600 block">
+                                        <span class="text-xs text-slate-600 block">
                                             After: {{ formatHours(data.after_break_hours) }} Jam
                                         </span>
                                     </div>
@@ -1163,11 +1160,11 @@ function handleExportPdf() {
                                     <template v-if="data.is_verified">
                                         <span
                                             v-if="summary.has_salary_rate"
-                                            class="font-mono font-bold text-emerald-800 text-xs whitespace-nowrap"
+                                            class="font-mono font-bold text-emerald-800 text-sm whitespace-nowrap"
                                         >
                                             {{ formatRupiah(data.overtime_amount) }}
                                         </span>
-                                        <span v-else class="text-[11px] text-slate-600 whitespace-nowrap">
+                                        <span v-else class="text-xs text-slate-600 whitespace-nowrap">
                                             Menunggu Tarif
                                         </span>
                                     </template>
@@ -1205,43 +1202,43 @@ function handleExportPdf() {
                                     />
                                 </div>
 
-                                <div class="grid grid-cols-3 gap-2 py-2.5 border-y border-slate-200 text-xs">
+                                <div class="grid grid-cols-3 gap-2 py-2.5 border-y border-slate-200 text-sm">
                                     <div class="min-w-0">
-                                        <span class="text-[11px] font-bold uppercase text-slate-600 block">Diajukan</span>
+                                        <span class="text-xs font-semibold text-slate-600 block">Diajukan</span>
                                         <span class="font-mono font-bold text-slate-900 block">
                                             {{ item.planned_hours > 0 ? `${formatHours(item.planned_hours)} Jam` : 'N/A' }}
                                         </span>
-                                        <span v-if="item.planned_hours > 0" class="font-mono text-[11px] text-slate-600 block">
+                                        <span v-if="item.planned_hours > 0" class="font-mono text-xs text-slate-600 block">
                                             {{ item.planned_start }}-{{ item.planned_end }}
                                         </span>
                                     </div>
                                     <div class="min-w-0">
-                                        <span class="text-[11px] font-bold uppercase text-slate-600 block">Realisasi</span>
+                                        <span class="text-xs font-semibold text-slate-600 block">Realisasi</span>
                                         <span class="font-mono font-bold text-slate-900 block">
                                             {{ item.real_hours > 0 ? `${formatHours(item.real_hours)} Jam` : 'N/A' }}
                                         </span>
-                                        <span v-if="item.real_hours > 0" class="font-mono text-[11px] text-slate-600 block">
+                                        <span v-if="item.real_hours > 0" class="font-mono text-xs text-slate-600 block">
                                             {{ item.effective_in }}-{{ item.effective_out }}
                                         </span>
                                     </div>
                                     <div class="min-w-0">
-                                        <span class="text-[11px] font-bold uppercase text-slate-600 block">Jam Hitung</span>
+                                        <span class="text-xs font-semibold text-slate-600 block">Jam Hitung</span>
                                         <span
                                             v-if="item.is_verified"
                                             class="font-mono font-bold text-[#005BAC] block"
                                         >
                                             {{ formatHours(item.counted_hours) }} Jam
                                         </span>
-                                        <span v-else class="italic text-slate-600 block">Belum Final</span>
+                                        <span v-else class="italic text-slate-600 text-xs block">Belum Final</span>
                                     </div>
                                 </div>
 
-                                <div class="space-y-1.5 text-xs">
+                                <div class="space-y-1.5 text-sm">
                                     <p class="text-slate-700 leading-relaxed">
                                         <span class="font-semibold text-slate-800">Tugas:</span>
                                         {{ item.task_description || '-' }}
                                     </p>
-                                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-slate-600">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs sm:text-sm text-slate-600">
                                         <span class="font-mono">
                                             In/Out (L): {{ item.jam_in2 }} / {{ item.jam_out2 }}
                                         </span>
@@ -1272,7 +1269,7 @@ function handleExportPdf() {
                                 severity="secondary"
                                 outlined
                                 :disabled="responsivePage <= 1"
-                                class="min-h-[44px] text-xs !text-slate-700"
+                                class="min-h-[44px] text-xs sm:text-sm !text-slate-700"
                                 @click="responsivePage--"
                             />
                             <span class="text-xs font-mono text-slate-700">
@@ -1287,7 +1284,7 @@ function handleExportPdf() {
                                 severity="secondary"
                                 outlined
                                 :disabled="responsivePage >= responsiveTotalPages"
-                                class="min-h-[44px] text-xs !text-slate-700"
+                                class="min-h-[44px] text-xs sm:text-sm !text-slate-700"
                                 @click="responsivePage++"
                             />
                         </div>
@@ -1297,8 +1294,8 @@ function handleExportPdf() {
 
             <!-- Ringkasan Rumus Resmi KFPB -->
             <div class="px-5 sm:px-6 pb-5">
-                <details class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700">
-                    <summary class="font-semibold text-slate-900 cursor-pointer py-1">
+                <details class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs sm:text-sm text-slate-700">
+                    <summary class="text-sm font-semibold text-slate-900 cursor-pointer py-1">
                         Ketentuan Rumus Perhitungan Lembur eSDM KFPB
                     </summary>
                     <ul class="mt-2.5 space-y-1.5 list-disc pl-5 text-slate-700 leading-relaxed">

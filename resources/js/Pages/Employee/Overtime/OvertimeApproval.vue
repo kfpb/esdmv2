@@ -484,23 +484,23 @@ async function openDetailModal(item) {
             <div class="space-y-1">
                 <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-medium text-slate-600">
                     <Link href="/absensi" class="hover:text-[#005BAC] flex items-center gap-1 py-0.5">
-                        <i class="pi pi-calendar-check text-[11px]" aria-hidden="true" />
+                        <i class="pi pi-calendar-check text-xs" aria-hidden="true" />
                         <span>Presensi</span>
                     </Link>
                     <span aria-hidden="true">/</span>
                     <span class="text-slate-900 font-semibold">Persetujuan Lembur (Atasan)</span>
                 </nav>
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight flex flex-wrap items-center gap-2.5">
-                    <span>Pusat Persetujuan Surat Perintah Lembur</span>
+                    <span>Persetujuan Lembur (SPL)</span>
                     <span
                         v-if="isAdmin"
-                        class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-[#005BAC] border border-blue-200"
+                        class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-[#005BAC] border border-blue-200"
                     >
                         Mode Administrator
                     </span>
                 </h1>
-                <p class="text-xs sm:text-sm text-slate-600 max-w-3xl">
-                    Tinjau, setujui, atau tolak permohonan Surat Perintah Lembur (SPL) bawahan secara berjenjang (ACC 1 - 3) sesuai otoritas struktural PT Kimia Farma Plant Banjaran.
+                <p class="text-sm text-slate-600 max-w-2xl">
+                    Tinjau, setujui, atau tolak pengajuan lembur bawahan secara berjenjang (ACC 1 - 3).
                 </p>
             </div>
 
@@ -513,7 +513,7 @@ async function openDetailModal(item) {
                         <i :class="pendingApprovals.length > 0 ? 'pi pi-clock text-base' : 'pi pi-check-circle text-base'" aria-hidden="true" />
                     </div>
                     <div>
-                        <p class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Perlu Persetujuan</p>
+                        <p class="text-xs font-semibold text-slate-600">Perlu Persetujuan</p>
                         <p class="text-base font-bold text-slate-900 leading-tight">
                             {{ pendingApprovals.length }} <span class="text-xs font-medium text-slate-600">SPL</span>
                         </p>
@@ -522,7 +522,7 @@ async function openDetailModal(item) {
 
                 <Link
                     href="/absensi"
-                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition-colors shrink-0"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors shrink-0"
                 >
                     <i class="pi pi-arrow-left text-xs" aria-hidden="true" />
                     <span>Kembali ke Presensi</span>
@@ -539,10 +539,9 @@ async function openDetailModal(item) {
                     <i class="pi pi-shield text-lg" aria-hidden="true" />
                 </div>
                 <div>
-                    <h2 class="text-sm font-bold text-slate-900">Informasi Akses Halaman Persetujuan Lembur</h2>
-                    <p class="text-xs text-slate-700 mt-0.5 leading-relaxed">
-                        Halaman ini merupakan halaman peninjauan dan persetujuan Surat Perintah Lembur (SPL) bawahan secara berjenjang (ACC 1 - 3) khusus bagi pejabat struktural (minimal tingkat <strong>Supervisor / SPV ke atas</strong>).
-                        Akun Anda saat ini tercatat sebagai tingkat <strong>Pelaksana</strong> sehingga tidak memiliki kewenangan approval struktural.
+                    <h2 class="text-sm font-bold text-slate-900">Akses Persetujuan Lembur</h2>
+                    <p class="text-xs sm:text-sm text-slate-700 mt-0.5 leading-relaxed">
+                        Persetujuan SPL berjenjang (ACC 1 - 3) khusus bagi pejabat struktural (minimal Supervisor / SPV). Akun Anda tercatat sebagai Pelaksana.
                     </p>
                 </div>
             </div>
@@ -562,7 +561,7 @@ async function openDetailModal(item) {
                 :aria-selected="String(activeTab === 'pending')"
                 aria-controls="panel-pending"
                 :tabindex="activeTab === 'pending' ? 0 : -1"
-                class="flex items-center justify-center gap-2 py-2 px-3 min-h-[44px] rounded-lg font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+                class="flex items-center justify-center gap-2 py-2 px-3 min-h-[44px] rounded-lg font-bold text-sm transition-colors cursor-pointer"
                 :class="activeTab === 'pending'
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-700 hover:text-slate-900 hover:bg-white/60'"
@@ -573,7 +572,7 @@ async function openDetailModal(item) {
                 <span>Perlu Persetujuan</span>
                 <span
                     v-if="pendingApprovals.length > 0"
-                    class="px-1.5 py-0.5 rounded-full text-[11px] font-mono shrink-0"
+                    class="px-1.5 py-0.5 rounded-full text-xs font-mono shrink-0"
                     :class="activeTab === 'pending' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-amber-100 text-amber-900'"
                 >
                     {{ pendingApprovals.length }}
@@ -588,7 +587,7 @@ async function openDetailModal(item) {
                 :aria-selected="String(activeTab === 'history')"
                 aria-controls="panel-history"
                 :tabindex="activeTab === 'history' ? 0 : -1"
-                class="flex items-center justify-center gap-2 py-2 px-3 min-h-[44px] rounded-lg font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+                class="flex items-center justify-center gap-2 py-2 px-3 min-h-[44px] rounded-lg font-bold text-sm transition-colors cursor-pointer"
                 :class="activeTab === 'history'
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-700 hover:text-slate-900 hover:bg-white/60'"
@@ -598,7 +597,7 @@ async function openDetailModal(item) {
                 <i class="pi pi-history text-xs shrink-0" aria-hidden="true" />
                 <span>Riwayat Persetujuan</span>
                 <span
-                    class="px-1.5 py-0.5 rounded-full text-[11px] font-mono shrink-0"
+                    class="px-1.5 py-0.5 rounded-full text-xs font-mono shrink-0"
                     :class="activeTab === 'history' ? 'bg-slate-200 text-slate-900' : 'bg-slate-300 text-slate-900'"
                 >
                     {{ historyApprovals.length }}
@@ -616,10 +615,10 @@ async function openDetailModal(item) {
                         <i :class="activeTab === 'pending' ? 'pi pi-check-square text-base' : 'pi pi-history text-base'" aria-hidden="true" />
                     </div>
                     <div>
-                        <h2 class="font-bold text-sm sm:text-base text-slate-900 tracking-tight">
+                        <h2 class="font-bold text-base text-slate-900 tracking-tight">
                             {{ activeTab === 'pending' ? 'Antrean SPL Menunggu Persetujuan' : 'Riwayat Keputusan Persetujuan SPL' }}
                         </h2>
-                        <p class="text-xs text-slate-600">
+                        <p class="text-xs sm:text-sm text-slate-600">
                             Menampilkan {{ activeTab === 'pending' ? filteredPending.length : filteredHistory.length }} dari
                             {{ activeTab === 'pending' ? pendingApprovals.length : historyApprovals.length }} pengajuan
                         </p>
@@ -709,7 +708,7 @@ async function openDetailModal(item) {
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pb-2 pt-2 border-t border-slate-200/80">
                     <div class="min-w-0">
-                        <label for="approval-filter-start-date" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        <label for="approval-filter-start-date" class="block text-sm font-semibold text-slate-700 mb-1.5">
                             Tanggal Lembur Dari
                         </label>
                         <DatePicker
@@ -731,7 +730,7 @@ async function openDetailModal(item) {
                     </div>
 
                     <div class="min-w-0">
-                        <label for="approval-filter-end-date" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        <label for="approval-filter-end-date" class="block text-sm font-semibold text-slate-700 mb-1.5">
                             Tanggal Lembur Sampai
                         </label>
                         <DatePicker
@@ -753,7 +752,7 @@ async function openDetailModal(item) {
                     </div>
 
                     <div class="sm:col-span-2 min-w-0">
-                        <label for="approval-search-query" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        <label for="approval-search-query" class="block text-sm font-semibold text-slate-700 mb-1.5">
                             Pencarian Kata Kunci
                         </label>
                         <IconField class="w-full">
@@ -797,10 +796,10 @@ async function openDetailModal(item) {
                                 <i class="pi pi-check-circle text-base" aria-hidden="true" />
                             </div>
                             <div>
-                                <p class="font-bold text-xs sm:text-sm text-slate-900">
+                                <p class="font-bold text-sm text-slate-900">
                                     {{ selectedIds.length }} Surat Perintah Lembur Terpilih
                                 </p>
-                                <p class="text-xs text-slate-700">
+                                <p class="text-xs sm:text-sm text-slate-700">
                                     Total melibatkan <strong class="text-slate-900">{{ selectedParticipantsTotal }} orang pegawai peserta</strong> lembur.
                                 </p>
                             </div>
@@ -833,10 +832,10 @@ async function openDetailModal(item) {
                             <i :class="canApproveOvertime ? 'pi pi-check-circle text-2xl' : 'pi pi-info-circle text-2xl'" aria-hidden="true" />
                         </div>
                         <div class="space-y-1 max-w-md mx-auto">
-                            <p class="font-bold text-sm text-slate-900">
+                            <p class="font-bold text-base text-slate-900">
                                 {{ canApproveOvertime ? 'Tidak Ada SPL yang Menunggu Persetujuan' : 'Tidak Ada Antrean Persetujuan untuk Akun Pelaksana' }}
                             </p>
-                            <p class="text-xs text-slate-600">
+                            <p class="text-sm text-slate-600">
                                 {{ canApproveOvertime
                                     ? 'Semua permohonan lembur bawahan pada giliran ACC Anda telah selesai diproses.'
                                     : 'Wewenang persetujuan SPL berjenjang berada pada pejabat penilai struktural (Supervisor / SPV ke atas).'
@@ -850,8 +849,8 @@ async function openDetailModal(item) {
                             <i class="pi pi-search text-xl" aria-hidden="true" />
                         </div>
                         <div class="space-y-1 max-w-md mx-auto">
-                            <p class="font-bold text-sm text-slate-900">Tidak Ada SPL yang Cocok dengan Filter</p>
-                            <p class="text-xs text-slate-600">
+                            <p class="font-bold text-base text-slate-900">Tidak Ada SPL yang Cocok dengan Filter</p>
+                            <p class="text-sm text-slate-600">
                                 Ubah rentang tanggal atau kata kunci pencarian untuk menampilkan kembali antrean SPL.
                             </p>
                         </div>
@@ -931,10 +930,10 @@ async function openDetailModal(item) {
 
                                 <Column field="code" header="Kode SPL" sortable>
                                     <template #body="{ data }">
-                                        <span class="font-mono font-bold text-[#005BAC] text-xs block whitespace-nowrap">
+                                        <span class="font-mono font-bold text-[#005BAC] text-sm block whitespace-nowrap">
                                             {{ data.code }}
                                         </span>
-                                        <span v-if="data.legacy_id" class="text-[11px] text-slate-600 font-mono block whitespace-nowrap">
+                                        <span v-if="data.legacy_id" class="text-xs text-slate-600 font-mono block whitespace-nowrap">
                                             ID #{{ data.legacy_id }}
                                         </span>
                                     </template>
@@ -942,13 +941,13 @@ async function openDetailModal(item) {
 
                                 <Column field="applicant_name" header="Pemohon" sortable>
                                     <template #body="{ data }">
-                                        <div class="font-bold text-slate-900 text-xs leading-snug truncate max-w-[155px] 2xl:max-w-[200px]" :title="data.applicant_name">
+                                        <div class="font-bold text-slate-900 text-sm leading-snug truncate max-w-[155px] 2xl:max-w-[200px]" :title="data.applicant_name">
                                             {{ data.applicant_name }}
                                         </div>
-                                        <div class="text-[11px] text-slate-600 font-mono">
+                                        <div class="text-xs text-slate-600 font-mono">
                                             {{ data.applicant_nip }}
                                         </div>
-                                        <div class="text-[11px] text-slate-600 truncate max-w-[155px] 2xl:max-w-[200px]" :title="data.applicant_division">
+                                        <div class="text-xs text-slate-600 truncate max-w-[155px] 2xl:max-w-[200px]" :title="data.applicant_division">
                                             {{ data.applicant_division }}
                                         </div>
                                     </template>
@@ -956,11 +955,11 @@ async function openDetailModal(item) {
 
                                 <Column field="raw_start_date" header="Jadwal" sortable>
                                     <template #body="{ data }">
-                                        <div class="font-mono font-semibold text-slate-900 text-xs whitespace-nowrap">
+                                        <div class="font-mono font-semibold text-slate-900 text-sm whitespace-nowrap">
                                             {{ data.start_date }}
                                         </div>
-                                        <div class="text-[11px] text-slate-600 font-mono flex items-center gap-1 mt-0.5 whitespace-nowrap">
-                                            <i class="pi pi-clock text-[11px] text-slate-600" aria-hidden="true" />
+                                        <div class="text-xs text-slate-600 font-mono flex items-center gap-1 mt-0.5 whitespace-nowrap">
+                                            <i class="pi pi-clock text-xs text-slate-600" aria-hidden="true" />
                                             <span>{{ data.start_time }} - {{ data.end_time }}</span>
                                         </div>
                                     </template>
@@ -968,12 +967,12 @@ async function openDetailModal(item) {
 
                                 <Column field="type_label" header="Jenis &amp; Peserta" sortable>
                                     <template #body="{ data }">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-800 border border-slate-200 whitespace-nowrap">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200 whitespace-nowrap">
                                             {{ data.type_label }}
                                         </span>
                                         <div class="mt-1">
-                                            <span class="inline-flex items-center gap-1 font-semibold text-slate-700 text-[11px] whitespace-nowrap">
-                                                <i class="pi pi-users text-[11px] text-slate-600" aria-hidden="true" />
+                                            <span class="inline-flex items-center gap-1 font-semibold text-slate-700 text-xs whitespace-nowrap">
+                                                <i class="pi pi-users text-xs text-slate-600" aria-hidden="true" />
                                                 <span>{{ data.participant_count }} Orang</span>
                                             </span>
                                         </div>
@@ -988,8 +987,8 @@ async function openDetailModal(item) {
                                             class="text-xs whitespace-nowrap"
                                         />
                                         <div class="mt-1">
-                                            <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap">
-                                                <i class="pi pi-user-check text-[11px]" aria-hidden="true" />
+                                            <span class="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap">
+                                                <i class="pi pi-user-check text-xs" aria-hidden="true" />
                                                 <span>{{ data.current_level }}</span>
                                             </span>
                                         </div>
@@ -1037,7 +1036,7 @@ async function openDetailModal(item) {
                             >
                                 <label
                                     for="mobile-select-all-pending"
-                                    class="inline-flex items-center gap-2.5 min-h-[44px] text-xs font-semibold text-slate-800 cursor-pointer"
+                                    class="inline-flex items-center gap-2.5 min-h-[44px] text-sm font-semibold text-slate-800 cursor-pointer"
                                 >
                                     <input
                                         id="mobile-select-all-pending"
@@ -1105,7 +1104,7 @@ async function openDetailModal(item) {
                                             />
                                         </div>
 
-                                        <div class="space-y-1 text-xs text-slate-700 pt-1 border-t border-slate-200/70">
+                                        <div class="space-y-1 text-sm text-slate-700 pt-1 border-t border-slate-200/70">
                                             <p>
                                                 <span class="font-semibold text-slate-800">Jadwal:</span>
                                                 <span class="font-mono ml-1">{{ item.start_date }}</span>
@@ -1113,15 +1112,15 @@ async function openDetailModal(item) {
                                                 <span class="font-mono">{{ item.start_time }} - {{ item.end_time }}</span>
                                             </p>
                                             <div class="flex flex-wrap items-center gap-2 pt-0.5">
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-white text-slate-800 border border-slate-200">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-white text-slate-800 border border-slate-200">
                                                     {{ item.type_label }}
                                                 </span>
-                                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700">
-                                                    <i class="pi pi-users text-[11px]" aria-hidden="true" />
+                                                <span class="inline-flex items-center gap-1 text-xs font-semibold text-slate-700">
+                                                    <i class="pi pi-users text-xs" aria-hidden="true" />
                                                     <span>{{ item.participant_count }} Orang</span>
                                                 </span>
-                                                <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300">
-                                                    <i class="pi pi-user-check text-[11px]" aria-hidden="true" />
+                                                <span class="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300">
+                                                    <i class="pi pi-user-check text-xs" aria-hidden="true" />
                                                     <span>{{ item.current_level }}</span>
                                                 </span>
                                             </div>
@@ -1136,7 +1135,7 @@ async function openDetailModal(item) {
                                             icon="pi pi-check-square"
                                             size="small"
                                             :aria-label="`Proses ACC untuk ${item.code} atas nama ${item.applicant_name}`"
-                                            class="!bg-[#005BAC] hover:!bg-[#004280] !border-[#005BAC] !text-white min-h-[44px] text-xs font-semibold"
+                                            class="!bg-[#005BAC] hover:!bg-[#004280] !border-[#005BAC] !text-white min-h-[44px] text-sm font-semibold"
                                             @click="openApprovalModal(item)"
                                         />
                                         <Button
@@ -1147,7 +1146,7 @@ async function openDetailModal(item) {
                                             severity="secondary"
                                             outlined
                                             :aria-label="`Lihat detail ${item.code} atas nama ${item.applicant_name}`"
-                                            class="min-h-[44px] text-xs !text-slate-700"
+                                            class="min-h-[44px] text-sm !text-slate-700"
                                             @click="openDetailModal(item)"
                                         />
                                     </div>
@@ -1201,8 +1200,8 @@ async function openDetailModal(item) {
                             <i class="pi pi-inbox text-xl" aria-hidden="true" />
                         </div>
                         <div class="space-y-1 max-w-md mx-auto">
-                            <p class="font-bold text-sm text-slate-900">Belum Ada Riwayat Persetujuan</p>
-                            <p class="text-xs text-slate-600">
+                            <p class="font-bold text-base text-slate-900">Belum Ada Riwayat Persetujuan</p>
+                            <p class="text-sm text-slate-600">
                                 Riwayat pengajuan lembur yang telah Anda setujui atau tolak akan ditampilkan di sini.
                             </p>
                         </div>
@@ -1213,8 +1212,8 @@ async function openDetailModal(item) {
                             <i class="pi pi-search text-xl" aria-hidden="true" />
                         </div>
                         <div class="space-y-1 max-w-md mx-auto">
-                            <p class="font-bold text-sm text-slate-900">Tidak Ada Riwayat yang Cocok dengan Filter</p>
-                            <p class="text-xs text-slate-600">
+                            <p class="font-bold text-base text-slate-900">Tidak Ada Riwayat yang Cocok dengan Filter</p>
+                            <p class="text-sm text-slate-600">
                                 Ubah rentang tanggal atau kata kunci pencarian untuk menampilkan kembali riwayat persetujuan.
                             </p>
                         </div>
@@ -1243,12 +1242,12 @@ async function openDetailModal(item) {
                                 striped-rows
                                 class="text-sm approval-datatable"
                             >
-                                <Column field="code" header="Kode SPL" sortable style="width: 6.25rem">
+                                <Column field="code" header="Kode SPL" sortable style="min-width: 7.5rem">
                                     <template #body="{ data }">
-                                        <span class="font-mono font-bold text-[#005BAC] text-xs block whitespace-nowrap">
+                                        <span class="font-mono font-bold text-[#005BAC] text-sm block whitespace-nowrap">
                                             {{ data.code }}
                                         </span>
-                                        <span v-if="data.legacy_id" class="text-[11px] text-slate-600 font-mono block whitespace-nowrap">
+                                        <span v-if="data.legacy_id" class="text-xs text-slate-600 font-mono block whitespace-nowrap">
                                             ID #{{ data.legacy_id }}
                                         </span>
                                     </template>
@@ -1256,13 +1255,13 @@ async function openDetailModal(item) {
 
                                 <Column field="applicant_name" header="Pemohon" sortable style="min-width: 9.5rem">
                                     <template #body="{ data }">
-                                        <div class="font-bold text-slate-900 text-xs leading-snug">
+                                        <div class="font-bold text-slate-900 text-sm leading-snug">
                                             {{ data.applicant_name }}
                                         </div>
-                                        <div class="text-[11px] text-slate-600 font-mono">
+                                        <div class="text-xs text-slate-600 font-mono">
                                             {{ data.applicant_nip }}
                                         </div>
-                                        <div class="text-[11px] text-slate-600 truncate max-w-[160px]" :title="data.applicant_division">
+                                        <div class="text-xs text-slate-600 truncate max-w-[160px]" :title="data.applicant_division">
                                             {{ data.applicant_division }}
                                         </div>
                                     </template>
@@ -1270,17 +1269,17 @@ async function openDetailModal(item) {
 
                                 <Column field="raw_start_date" header="Waktu &amp; Jenis" sortable style="min-width: 8.5rem">
                                     <template #body="{ data }">
-                                        <div class="font-mono font-semibold text-slate-900 text-xs whitespace-nowrap">
+                                        <div class="font-mono font-semibold text-slate-900 text-sm whitespace-nowrap">
                                             {{ data.start_date }}
                                         </div>
-                                        <div class="text-[11px] text-slate-600 font-mono whitespace-nowrap">
+                                        <div class="text-xs text-slate-600 font-mono whitespace-nowrap">
                                             {{ data.start_time }} - {{ data.end_time }}
                                         </div>
                                         <div class="mt-1 flex items-center gap-1.5 flex-wrap">
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-800 border border-slate-200">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200">
                                                 {{ data.type_label }}
                                             </span>
-                                            <span class="text-[11px] font-semibold text-slate-700">{{ data.participant_count }} Orang</span>
+                                            <span class="text-xs font-semibold text-slate-700">{{ data.participant_count }} Orang</span>
                                         </div>
                                     </template>
                                 </Column>
@@ -1297,7 +1296,7 @@ async function openDetailModal(item) {
 
                                 <Column header="Catatan" style="min-width: 9rem">
                                     <template #body="{ data }">
-                                        <p class="text-xs text-slate-700 line-clamp-2 max-w-[190px]" :title="data.approval_notes || 'Belum ada catatan'">
+                                        <p class="text-sm text-slate-700 line-clamp-2 max-w-[190px]" :title="data.approval_notes || 'Belum ada catatan'">
                                             {{ data.approval_notes || '-' }}
                                         </p>
                                     </template>
@@ -1355,14 +1354,14 @@ async function openDetailModal(item) {
                                             />
                                         </div>
 
-                                        <div class="space-y-1 text-xs text-slate-700 pt-1 border-t border-slate-200/70">
+                                        <div class="space-y-1 text-sm text-slate-700 pt-1 border-t border-slate-200/70">
                                             <p>
                                                 <span class="font-semibold text-slate-800">Jadwal:</span>
                                                 <span class="font-mono ml-1">{{ item.start_date }}</span>
                                                 <span class="mx-1.5 text-slate-600">&bull;</span>
                                                 <span class="font-mono">{{ item.start_time }} - {{ item.end_time }}</span>
                                             </p>
-                                            <p class="text-slate-600">
+                                            <p class="text-xs sm:text-sm text-slate-600">
                                                 {{ item.type_label }} &bull; {{ item.participant_count }} Orang
                                             </p>
                                             <p v-if="item.approval_notes" class="text-slate-700 italic line-clamp-2">
@@ -1380,7 +1379,7 @@ async function openDetailModal(item) {
                                             severity="secondary"
                                             outlined
                                             :aria-label="`Lihat detail riwayat ${item.code} atas nama ${item.applicant_name}`"
-                                            class="min-h-[44px] text-xs !text-slate-700"
+                                            class="min-h-[44px] text-sm !text-slate-700"
                                             @click="openDetailModal(item)"
                                         />
                                     </div>
@@ -1430,7 +1429,7 @@ async function openDetailModal(item) {
             header="Konfirmasi Persetujuan Surat Perintah Lembur"
             :style="{ width: '92vw', maxWidth: '560px' }"
         >
-            <div v-if="selectedSpl" class="space-y-4 pt-1 text-xs sm:text-sm">
+            <div v-if="selectedSpl" class="space-y-4 pt-1 text-sm">
                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                     <div class="flex items-center justify-between border-b border-slate-200/80 pb-2">
                         <span class="font-mono font-bold text-[#005BAC] text-sm">
@@ -1441,22 +1440,22 @@ async function openDetailModal(item) {
                         </span>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                         <div>
-                            <p class="text-slate-600 font-semibold">Pemohon:</p>
+                            <p class="text-xs text-slate-600 font-semibold">Pemohon:</p>
                             <p class="font-bold text-slate-900 mt-0.5">{{ selectedSpl.applicant_name }} ({{ selectedSpl.applicant_nip }})</p>
-                            <p class="text-[11px] text-slate-600">{{ selectedSpl.applicant_division }}</p>
+                            <p class="text-xs text-slate-600">{{ selectedSpl.applicant_division }}</p>
                         </div>
                         <div>
-                            <p class="text-slate-600 font-semibold">Rencana Lembur:</p>
+                            <p class="text-xs text-slate-600 font-semibold">Rencana Lembur:</p>
                             <p class="font-bold text-slate-900 mt-0.5">{{ selectedSpl.start_date }}</p>
-                            <p class="text-slate-700 font-mono text-xs">{{ selectedSpl.start_time }} - {{ selectedSpl.end_time }} ({{ selectedSpl.participant_count }} orang)</p>
+                            <p class="text-slate-700 font-mono text-xs sm:text-sm">{{ selectedSpl.start_time }} - {{ selectedSpl.end_time }} ({{ selectedSpl.participant_count }} orang)</p>
                         </div>
                     </div>
                 </div>
 
                 <fieldset class="border-0 p-0 m-0 space-y-2.5">
-                    <legend class="font-bold text-slate-800 text-xs uppercase tracking-wider">
+                    <legend class="font-bold text-slate-800 text-sm">
                         Keputusan Anda <span class="text-rose-700">*</span>
                     </legend>
 
@@ -1483,8 +1482,8 @@ async function openDetailModal(item) {
                             >
                                 <i class="pi pi-check text-xs font-bold" aria-hidden="true" />
                             </div>
-                            <span class="font-bold text-xs sm:text-sm">Setujui Lembur</span>
-                            <span class="text-[11px] text-slate-600 leading-tight">
+                            <span class="font-bold text-sm">Setujui Lembur</span>
+                            <span class="text-xs text-slate-600 leading-tight">
                                 Meneruskan ke tahap berikutnya atau ACC final.
                             </span>
                         </button>
@@ -1507,8 +1506,8 @@ async function openDetailModal(item) {
                             >
                                 <i class="pi pi-times text-xs font-bold" aria-hidden="true" />
                             </div>
-                            <span class="font-bold text-xs sm:text-sm">Tolak Pengajuan</span>
-                            <span class="text-[11px] text-slate-600 leading-tight">
+                            <span class="font-bold text-sm">Tolak Pengajuan</span>
+                            <span class="text-xs text-slate-600 leading-tight">
                                 Membatalkan rencana lembur peserta ini.
                             </span>
                         </button>
@@ -1517,7 +1516,7 @@ async function openDetailModal(item) {
 
                 <div class="space-y-1.5">
                     <div class="flex items-center justify-between gap-2">
-                        <label for="approval-notes-input" class="font-bold text-slate-700 text-xs">
+                        <label for="approval-notes-input" class="font-semibold text-slate-700 text-sm">
                             Catatan / Pesan Atasan
                             <span v-if="approvalForm.decision === 'reject'" class="text-rose-700 font-semibold">* (Wajib diisi jika menolak)</span>
                             <span v-else class="text-slate-600 font-normal"> (Opsional)</span>
@@ -1531,7 +1530,7 @@ async function openDetailModal(item) {
                         name="approval_notes"
                         rows="3"
                         maxlength="200"
-                        class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#005BAC]/30 focus:border-[#005BAC]"
+                        class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#005BAC]/30 focus:border-[#005BAC]"
                         :placeholder="approvalForm.decision === 'reject' ? 'Tuliskan alasan penolakan lembur ini...' : 'Tambahkan catatan arahan jika diperlukan...'"
                     />
                 </div>
@@ -1573,46 +1572,46 @@ async function openDetailModal(item) {
         >
             <div v-if="detailLoading" role="status" aria-live="polite" class="py-12 text-center text-slate-600">
                 <i class="pi pi-spin motion-reduce:animate-none pi-spinner text-3xl text-[#005BAC] mb-2 block" aria-hidden="true" />
-                <p class="text-xs font-medium">Memuat rincian SPL...</p>
+                <p class="text-sm font-medium">Memuat rincian SPL...</p>
             </div>
 
-            <div v-else-if="detailData" class="space-y-4 text-xs sm:text-sm pt-1">
+            <div v-else-if="detailData" class="space-y-4 text-sm pt-1">
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
                     <div v-if="detailData.applicant_name" class="col-span-2 sm:col-span-3 pb-2 border-b border-slate-200/80">
-                        <p class="text-[11px] text-slate-600 font-bold uppercase">Pegawai Pemohon</p>
-                        <p class="font-bold text-slate-900 text-xs sm:text-sm mt-0.5">
+                        <p class="text-xs text-slate-600 font-semibold">Pegawai Pemohon</p>
+                        <p class="font-bold text-slate-900 text-sm mt-0.5">
                             {{ detailData.applicant_name }} <span class="font-mono text-slate-600 font-normal">({{ detailData.applicant_nip }})</span>
                         </p>
                         <p class="text-xs text-slate-600">{{ detailData.applicant_position }} &bull; {{ detailData.applicant_division }}</p>
                     </div>
 
                     <div>
-                        <p class="text-[11px] text-slate-600 font-bold uppercase">Kode SPL</p>
-                        <p class="font-mono font-bold text-[#005BAC] text-xs sm:text-sm mt-0.5">
+                        <p class="text-xs text-slate-600 font-semibold">Kode SPL</p>
+                        <p class="font-mono font-bold text-[#005BAC] text-sm mt-0.5">
                             {{ detailData.code }}
-                            <span v-if="detailData.legacy_id" class="text-[11px] text-slate-600 font-normal">
+                            <span v-if="detailData.legacy_id" class="text-xs text-slate-600 font-normal">
                                 (#{{ detailData.legacy_id }})
                             </span>
                         </p>
                     </div>
                     <div>
-                        <p class="text-[11px] text-slate-600 font-bold uppercase">Jenis Lembur</p>
+                        <p class="text-xs text-slate-600 font-semibold">Jenis Lembur</p>
                         <p class="font-semibold text-slate-900 mt-0.5">{{ detailData.type_label }}</p>
                     </div>
                     <div>
-                        <p class="text-[11px] text-slate-600 font-bold uppercase">Tanggal Lembur</p>
+                        <p class="text-xs text-slate-600 font-semibold">Tanggal Lembur</p>
                         <p class="font-mono font-medium text-slate-900 mt-0.5">{{ detailData.start_date }}</p>
                     </div>
                     <div>
-                        <p class="text-[11px] text-slate-600 font-bold uppercase">Jam Rencana</p>
+                        <p class="text-xs text-slate-600 font-semibold">Jam Rencana</p>
                         <p class="font-mono font-medium text-slate-900 mt-0.5">{{ detailData.start_time }} - {{ detailData.end_time }}</p>
                     </div>
                     <div>
-                        <p class="text-[11px] text-slate-600 font-bold uppercase">Tgl Pengajuan</p>
+                        <p class="text-xs text-slate-600 font-semibold">Tgl Pengajuan</p>
                         <p class="font-mono font-medium text-slate-900 mt-0.5">{{ detailData.request_date }}</p>
                     </div>
                     <div>
-                        <p class="text-[11px] text-slate-600 font-bold uppercase">Status Pengajuan</p>
+                        <p class="text-xs text-slate-600 font-semibold">Status Pengajuan</p>
                         <div class="mt-0.5">
                             <Tag :value="detailData.status_label" :severity="getStatusSeverity(detailData.approval_status)" class="text-xs" />
                         </div>
@@ -1621,7 +1620,7 @@ async function openDetailModal(item) {
 
                 <div>
                     <div class="flex items-center justify-between mb-2">
-                        <p class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                        <p class="text-sm font-bold text-slate-800">
                             Alur Persetujuan Atasan (ACC 1 - 3)
                         </p>
                         <span class="text-xs text-slate-600 font-medium">
@@ -1642,27 +1641,27 @@ async function openDetailModal(item) {
                         >
                             <div class="flex items-center justify-between gap-1 pb-1.5 border-b border-slate-100">
                                 <span
-                                    class="text-[11px] font-bold uppercase tracking-wide flex items-center gap-1"
+                                    class="text-xs font-bold flex items-center gap-1"
                                     :class="s.status === 1 ? 'text-emerald-800' : (s.status_label === 'Menunggu' ? 'text-amber-800' : 'text-slate-700')"
                                 >
-                                    <i class="pi pi-user-check text-[11px]" aria-hidden="true" />
+                                    <i class="pi pi-user-check text-xs" aria-hidden="true" />
                                     {{ s.level_label }}
                                 </span>
                                 <Tag
                                     :value="s.status_label"
                                     :severity="s.status === 1 ? 'success' : (s.status === 2 ? 'danger' : (s.status_label === 'Menunggu Antrean' ? 'secondary' : 'warn'))"
-                                    class="text-[11px] px-1.5 py-0.5"
+                                    class="text-xs px-1.5 py-0.5"
                                 />
                             </div>
 
                             <div class="space-y-0.5">
-                                <p class="font-bold text-slate-900 text-xs leading-snug line-clamp-1" :title="s.name">{{ s.name }}</p>
-                                <p class="text-[11px] text-slate-600 font-mono">{{ s.nip }}</p>
-                                <p class="text-[11px] text-slate-700 truncate" :title="s.position">{{ s.position }}</p>
+                                <p class="font-bold text-slate-900 text-sm leading-snug line-clamp-1" :title="s.name">{{ s.name }}</p>
+                                <p class="text-xs text-slate-600 font-mono">{{ s.nip }}</p>
+                                <p class="text-xs text-slate-700 truncate" :title="s.position">{{ s.position }}</p>
                             </div>
 
-                            <div v-if="s.approved_at" class="text-[11px] text-slate-600 pt-1 border-t border-slate-100 flex items-center gap-1">
-                                <i class="pi pi-clock text-[11px]" aria-hidden="true" />
+                            <div v-if="s.approved_at" class="text-xs text-slate-600 pt-1 border-t border-slate-100 flex items-center gap-1">
+                                <i class="pi pi-clock text-xs" aria-hidden="true" />
                                 <span>{{ s.approved_at }}</span>
                             </div>
                         </div>
@@ -1670,18 +1669,18 @@ async function openDetailModal(item) {
                 </div>
 
                 <div v-if="detailData.approval_notes" class="bg-amber-50 border border-amber-200 rounded-xl p-3">
-                    <p class="text-xs font-bold text-amber-800 uppercase">Catatan Atasan</p>
-                    <p class="text-xs sm:text-sm text-amber-900 mt-0.5">{{ detailData.approval_notes }}</p>
+                    <p class="text-xs font-bold text-amber-800">Catatan Atasan</p>
+                    <p class="text-sm text-amber-900 mt-0.5">{{ detailData.approval_notes }}</p>
                 </div>
 
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    <p class="text-sm font-bold text-slate-800 mb-2">
                         Daftar Peserta Lembur ({{ detailData.participants?.length ?? 0 }} orang)
                     </p>
                     <div class="border border-slate-200 rounded-xl overflow-x-auto">
-                        <table class="w-full text-xs min-w-[460px]">
+                        <table class="w-full text-sm min-w-[460px]">
                             <caption class="sr-only">Daftar Peserta Lembur untuk {{ detailData.code }}</caption>
-                            <thead class="bg-slate-50 border-b border-slate-200">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-xs">
                                 <tr>
                                     <th scope="col" class="px-3 py-2 text-left font-semibold text-slate-700">NPP/NIP</th>
                                     <th scope="col" class="px-3 py-2 text-left font-semibold text-slate-700">Nama Pegawai</th>
@@ -1718,42 +1717,42 @@ async function openDetailModal(item) {
         <Dialog
             v-model:visible="batchApprovalDialogVisible"
             modal
-            header="Konfirmasi Persetujuan Massal (Batch Approval)"
+            header="Konfirmasi Persetujuan Massal"
             :style="{ width: '92vw', maxWidth: '600px' }"
         >
-            <div class="space-y-4 pt-1 text-xs sm:text-sm">
+            <div class="space-y-4 pt-1 text-sm">
                 <div class="p-4 rounded-xl bg-blue-50 border border-blue-200 flex items-start gap-3">
                     <i class="pi pi-info-circle text-[#005BAC] text-lg mt-0.5 shrink-0" aria-hidden="true" />
                     <div class="space-y-1">
-                        <p class="font-bold text-slate-900 text-xs sm:text-sm">
+                        <p class="font-bold text-slate-900 text-sm">
                             Anda akan menyetujui {{ selectedIds.length }} Surat Perintah Lembur secara bersamaan.
                         </p>
-                        <p class="text-xs text-slate-700 leading-relaxed">
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
                             Total melibatkan <strong class="text-slate-900">{{ selectedParticipantsTotal }} orang pegawai peserta</strong> lembur. Setiap berkas akan otomatis dimutasi sesuai alur hierarki struktural KFPB (ACC 1 &rarr; ACC 2 &rarr; ACC 3 &rarr; Disetujui Final).
                         </p>
                     </div>
                 </div>
 
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                    <p class="text-sm font-bold text-slate-800 mb-1.5">
                         Daftar Berkas Terpilih ({{ selectedSplList.length }} SPL)
                     </p>
                     <div class="max-h-48 overflow-y-auto custom-scrollbar border border-slate-200 rounded-xl divide-y divide-slate-100 bg-slate-50/40">
                         <div
                             v-for="spl in selectedSplList"
                             :key="spl.id"
-                            class="p-2.5 flex items-center justify-between text-xs hover:bg-white transition-colors"
+                            class="p-2.5 flex items-center justify-between text-sm hover:bg-white transition-colors"
                         >
                             <div class="min-w-0 pr-2">
                                 <span class="font-mono font-bold text-[#005BAC] block">{{ spl.code }}</span>
                                 <span class="text-slate-900 font-medium truncate block">{{ spl.applicant_name }}</span>
-                                <span class="text-[11px] text-slate-600 block">{{ spl.applicant_division }} &bull; {{ spl.start_date }} ({{ spl.start_time }} - {{ spl.end_time }})</span>
+                                <span class="text-xs text-slate-600 block">{{ spl.applicant_division }} &bull; {{ spl.start_date }} ({{ spl.start_time }} - {{ spl.end_time }})</span>
                             </div>
                             <div class="text-right shrink-0">
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 block mb-1">
+                                <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 block mb-1">
                                     {{ spl.my_level || spl.current_level }}
                                 </span>
-                                <span class="text-[11px] text-slate-600 font-mono">{{ spl.participant_count }} Peserta</span>
+                                <span class="text-xs text-slate-600 font-mono">{{ spl.participant_count }} Peserta</span>
                             </div>
                         </div>
                     </div>
@@ -1761,7 +1760,7 @@ async function openDetailModal(item) {
 
                 <div class="space-y-1.5">
                     <div class="flex items-center justify-between gap-2">
-                        <label for="batch-notes-input" class="font-bold text-slate-700 text-xs">
+                        <label for="batch-notes-input" class="font-semibold text-slate-700 text-sm">
                             Catatan Persetujuan Massal <span class="text-slate-600 font-normal">(Opsional)</span>
                         </label>
                         <span class="text-xs font-mono text-slate-600">{{ batchForm.notes.length }}/200</span>
@@ -1772,7 +1771,7 @@ async function openDetailModal(item) {
                         name="batch_notes"
                         rows="2"
                         maxlength="200"
-                        class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#005BAC]/30 focus:border-[#005BAC]"
+                        class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#005BAC]/30 focus:border-[#005BAC]"
                         placeholder="Contoh: Disetujui untuk pemenuhan batch produksi obat..."
                     />
                 </div>
