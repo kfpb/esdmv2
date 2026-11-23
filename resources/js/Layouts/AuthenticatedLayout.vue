@@ -428,9 +428,9 @@ const isCurrentUrl = (path) => {
                     <div class="flex flex-col">
                         <span class="font-bold text-slate-800 text-[15px] leading-tight tracking-tight flex items-center gap-1.5">
                             E-SDM KFPB
-                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-50 text-[#c2410c] border border-orange-200">v2.0</span>
+                            <span class="text-xs leading-none font-bold px-1.5 py-0.5 rounded bg-orange-50 text-[#c2410c] border border-orange-200">v2.0</span>
                         </span>
-                        <span class="text-[11px] font-medium text-slate-600 tracking-tight">
+                        <span class="text-xs font-medium text-slate-600 tracking-tight">
                             Kimia Farma Plant Banjaran
                         </span>
                     </div>
@@ -479,7 +479,7 @@ const isCurrentUrl = (path) => {
                     class="px-3 py-2 rounded-lg bg-orange-50 border border-orange-200 text-[#c2410c] text-xs font-semibold flex items-center gap-2"
                 >
                     <i class="pi pi-user text-xs shrink-0" aria-hidden="true" />
-                    <span>Portal Layanan Mandiri (ESS)</span>
+                    <span>Portal Pegawai</span>
                 </div>
             </div>
             <nav aria-label="Menu utama" class="flex-1 overflow-y-auto px-3.5 py-3 space-y-5 custom-scrollbar text-sm">
@@ -1116,8 +1116,8 @@ const isCurrentUrl = (path) => {
                 </template>
                 <template v-else>
                     <div>
-                        <div class="px-3 mb-1.5 text-[11px] font-bold tracking-wider text-slate-600 uppercase">
-                            Beranda Pegawai
+                        <div class="px-3 mb-1.5 text-xs font-semibold text-slate-600">
+                            Utama
                         </div>
                         <ul class="space-y-1">
                             <li>
@@ -1131,14 +1131,14 @@ const isCurrentUrl = (path) => {
                                     ]"
                                 >
                                     <i :class="['pi pi-calendar-check text-base shrink-0', isCurrentUrl('/absensi') ? 'text-white' : 'text-slate-600']" aria-hidden="true" />
-                                    <span>Presensi Harian (Clock-In)</span>
+                                    <span>Presensi Harian</span>
                                 </Link>
                             </li>
                         </ul>
                     </div>
                     <div>
-                        <div class="px-3 mb-1.5 text-[11px] font-bold tracking-wider text-slate-600 uppercase">
-                            Layanan Mandiri (ESS)
+                        <div class="px-3 mb-1.5 text-xs font-semibold text-slate-600">
+                            Layanan Pegawai
                         </div>
                         <div class="space-y-1">
                             <button
@@ -1149,7 +1149,7 @@ const isCurrentUrl = (path) => {
                             >
                                 <div class="flex items-center gap-3">
                                     <i class="pi pi-calendar-plus text-base text-slate-600" aria-hidden="true" />
-                                    <span>Presensi & Izin Saya</span>
+                                    <span>Presensi &amp; Izin</span>
                                 </div>
                                 <i
                                     aria-hidden="true"
@@ -1166,28 +1166,28 @@ const isCurrentUrl = (path) => {
                                         href="/absensi/laporan"
                                         :aria-current="isCurrentUrl('/absensi/laporan') ? 'page' : undefined"
                                         :class="[
-                                            'flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors',
+                                            'flex items-center gap-2.5 px-3 py-2 min-h-11 lg:min-h-9 rounded-lg text-sm font-medium transition-colors',
                                             isCurrentUrl('/absensi/laporan')
                                                 ? 'bg-[#005BAC]/10 text-[#005BAC] font-semibold'
                                                 : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900',
                                         ]"
                                     >
                                         <span class="size-1.5 rounded-full bg-current shrink-0" />
-                                        <span>Laporan & Riwayat Absensi</span>
+                                        <span>Laporan Absensi</span>
                                     </Link>
                                 </li>
                                 <li>
                                     <Link
                                         href="/izin/buat"
                                         :class="[
-                                            'flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors',
+                                            'flex items-center gap-2.5 px-3 py-2 min-h-11 lg:min-h-9 rounded-lg text-sm font-medium transition-colors',
                                             isCurrentUrl('/izin/buat')
                                                 ? 'bg-[#005BAC]/10 text-[#005BAC] font-semibold'
                                                 : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900',
                                         ]"
                                     >
                                         <span class="size-1.5 rounded-full bg-current shrink-0" />
-                                        <span>Lapor Izin / Sakit / Cuti</span>
+                                        <span>Izin &amp; Cuti</span>
                                     </Link>
                                 </li>
                                 <li>
@@ -1195,14 +1195,14 @@ const isCurrentUrl = (path) => {
                                         href="/lembur/ajukan"
                                         :aria-current="isCurrentUrl('/lembur/ajukan') ? 'page' : undefined"
                                         :class="[
-                                            'flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors',
+                                            'flex items-center gap-2.5 px-3 py-2 min-h-11 lg:min-h-9 rounded-lg text-sm font-medium transition-colors',
                                             isCurrentUrl('/lembur/ajukan')
                                                 ? 'bg-[#005BAC]/10 text-[#005BAC] font-semibold'
                                                 : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900',
                                         ]"
                                     >
                                         <span class="size-1.5 rounded-full bg-current shrink-0" />
-                                        <span>Pengajuan Lembur (SPL Saya)</span>
+                                        <span>Pengajuan Lembur</span>
                                     </Link>
                                 </li>
                                 <li>
@@ -1210,7 +1210,7 @@ const isCurrentUrl = (path) => {
                                         href="/lembur/persetujuan"
                                         :aria-current="isCurrentUrl('/lembur/persetujuan') ? 'page' : undefined"
                                         :class="[
-                                            'flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors',
+                                            'flex items-center gap-2.5 px-3 py-2 min-h-11 lg:min-h-9 rounded-lg text-sm font-medium transition-colors',
                                             isCurrentUrl('/lembur/persetujuan')
                                                 ? 'bg-[#005BAC]/10 text-[#005BAC] font-semibold'
                                                 : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900',
@@ -1225,35 +1225,35 @@ const isCurrentUrl = (path) => {
                                         href="/lembur/laporan"
                                         :aria-current="isCurrentUrl('/lembur/laporan') ? 'page' : undefined"
                                         :class="[
-                                            'flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors',
+                                            'flex items-center gap-2.5 px-3 py-2 min-h-11 lg:min-h-9 rounded-lg text-sm font-medium transition-colors',
                                             isCurrentUrl('/lembur/laporan')
                                                 ? 'bg-[#005BAC]/10 text-[#005BAC] font-semibold'
                                                 : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900',
                                         ]"
                                     >
                                         <span class="size-1.5 rounded-full bg-current shrink-0" />
-                                        <span>Laporan Lengkap Lembur</span>
+                                        <span>Laporan Lembur</span>
                                     </Link>
                                 </li>
                                 <li>
                                     <Link
                                         href="/izin-keluar"
                                         :class="[
-                                            'flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors',
+                                            'flex items-center gap-2.5 px-3 py-2 min-h-11 lg:min-h-9 rounded-lg text-sm font-medium transition-colors',
                                             isCurrentUrl('/izin-keluar')
                                                 ? 'bg-[#005BAC]/10 text-[#005BAC] font-semibold'
                                                 : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900',
                                         ]"
                                     >
                                         <span class="size-1.5 rounded-full bg-current shrink-0" />
-                                        <span>Izin Keluar Kantor</span>
+                                        <span>Izin Keluar</span>
                                     </Link>
                                 </li>
                                 <li v-if="isSecurityGuard">
                                     <Link
                                         href="/izin-keluar/scan"
                                         :class="[
-                                            'flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors',
+                                            'flex items-center gap-2.5 px-3 py-2 min-h-11 lg:min-h-9 rounded-lg text-sm font-medium transition-colors',
                                             isCurrentUrl('/izin-keluar/scan')
                                                 ? 'bg-[#005BAC]/10 text-[#005BAC] font-semibold'
                                                 : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900',
@@ -1262,7 +1262,7 @@ const isCurrentUrl = (path) => {
                                         <span class="size-1.5 rounded-full bg-current shrink-0" />
                                         <div class="flex items-center justify-between flex-1">
                                             <span>Scanner QR Satpam</span>
-                                            <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800">POS</span>
+                                            <span class="text-xs font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">POS</span>
                                         </div>
                                     </Link>
                                 </li>
@@ -1270,7 +1270,7 @@ const isCurrentUrl = (path) => {
                         </div>
                     </div>
                     <div>
-                        <div class="px-3 mb-1.5 text-[11px] font-bold tracking-wider text-slate-600 uppercase">
+                        <div class="px-3 mb-1.5 text-xs font-semibold text-slate-600">
                             Data Pribadi
                         </div>
                         <div class="space-y-1">
@@ -1282,7 +1282,7 @@ const isCurrentUrl = (path) => {
                             >
                                 <div class="flex items-center gap-3">
                                     <i class="pi pi-id-card text-base text-slate-600" aria-hidden="true" />
-                                    <span>Biodata & Portofolio</span>
+                                    <span>Profil &amp; Berkas</span>
                                 </div>
                                 <i
                                     aria-hidden="true"
@@ -1297,37 +1297,37 @@ const isCurrentUrl = (path) => {
                                 <li>
                                     <Link
                                         href="/forms"
-                                        class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-colors"
+                                        class="flex items-center gap-2.5 px-3 py-2 min-h-11 lg:min-h-9 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-colors"
                                     >
                                         <span class="size-1.5 rounded-full bg-current shrink-0" />
-                                        <span>Biodata & Kontak</span>
+                                        <span>Biodata &amp; Kontak</span>
                                     </Link>
                                 </li>
                                 <li>
                                     <Link
                                         href="/components"
-                                        class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-colors"
+                                        class="flex items-center gap-2.5 px-3 py-2 min-h-11 lg:min-h-9 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-colors"
                                     >
                                         <span class="size-1.5 rounded-full bg-current shrink-0" />
-                                        <span>Data Keluarga & Tanggungan</span>
+                                        <span>Data Keluarga</span>
                                     </Link>
                                 </li>
                                 <li>
                                     <Link
                                         href="/components"
-                                        class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-colors"
+                                        class="flex items-center gap-2.5 px-3 py-2 min-h-11 lg:min-h-9 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-colors"
                                     >
                                         <span class="size-1.5 rounded-full bg-current shrink-0" />
-                                        <span>Pendidikan & Pelatihan</span>
+                                        <span>Pendidikan &amp; Pelatihan</span>
                                     </Link>
                                 </li>
                                 <li>
                                     <Link
                                         href="/components"
-                                        class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-colors"
+                                        class="flex items-center gap-2.5 px-3 py-2 min-h-11 lg:min-h-9 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-colors"
                                     >
                                         <span class="size-1.5 rounded-full bg-current shrink-0" />
-                                        <span>Dokumen Karyawan (KTP/NPWP)</span>
+                                        <span>Dokumen Pribadi</span>
                                     </Link>
                                 </li>
                             </ul>
@@ -1348,7 +1348,7 @@ const isCurrentUrl = (path) => {
                         ]"
                     />
                     <div class="min-w-0 flex-1">
-                        <p class="text-xs font-bold text-slate-800 truncate">
+                        <p class="text-sm font-bold text-slate-800 truncate">
                             {{ currentUser.displayName }}
                         </p>
                         <p class="text-xs text-slate-600 truncate">
@@ -1357,7 +1357,7 @@ const isCurrentUrl = (path) => {
                     </div>
                 </div>
             </div>
-            <div class="px-4 py-2.5 border-t border-slate-100 text-[11px] text-slate-600 text-center bg-slate-50 shrink-0">
+            <div class="px-4 py-2.5 border-t border-slate-100 text-xs text-slate-600 text-center bg-slate-50 shrink-0">
                 <span>© 2026 E-SDM KFPB • Plant Banjaran</span>
             </div>
         </aside>
@@ -1417,24 +1417,20 @@ const isCurrentUrl = (path) => {
                                     isMobileNavyTopbar ? 'opacity-0 translate-y-1 pointer-events-none' : 'opacity-100 translate-y-0',
                                 ]"
                             >
-                                <span class="block text-[11px] font-medium text-slate-600 leading-none">E-SDM</span>
-                                <span class="block text-sm font-bold text-slate-900 tracking-tight truncate leading-tight mt-0.5">{{ displayTitle }}</span>
+                                <span class="block text-sm font-bold text-slate-900 tracking-tight truncate">{{ displayTitle }}</span>
                             </div>
                         </div>
 
-                        <div :class="['min-w-0', isMobileNavyHeroPage ? 'hidden lg:block' : '']">
-                            <div class="flex items-center gap-1.5 text-xs text-slate-600">
-                                <Link href="/" class="hover:text-slate-900 transition-colors flex items-center gap-1 shrink-0 whitespace-nowrap">
+                        <nav aria-label="Lokasi halaman" :class="['min-w-0', isMobileNavyHeroPage ? 'hidden lg:block' : '']">
+                            <div class="flex items-center gap-1.5 text-sm text-slate-600">
+                                <Link href="/" class="hover:text-slate-900 transition-colors flex items-center gap-1.5 shrink-0 whitespace-nowrap min-h-11 lg:min-h-9">
                                     <i class="pi pi-home text-xs shrink-0" aria-hidden="true" />
                                     <span>E-SDM</span>
                                 </Link>
-                                <i class="pi pi-angle-right text-xs shrink-0" aria-hidden="true" />
-                                <span class="text-slate-700 font-medium truncate">{{ displayTitle }}</span>
+                                <i class="pi pi-angle-right text-xs text-slate-500 shrink-0" aria-hidden="true" />
+                                <span class="text-slate-900 font-bold tracking-tight truncate">{{ displayTitle }}</span>
                             </div>
-                            <p class="text-sm font-bold text-slate-800 tracking-tight truncate hidden sm:block">
-                                {{ displayTitle }}
-                            </p>
-                        </div>
+                        </nav>
                     </div>
                     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                         <div v-if="hasAdminAccess" class="hidden md:flex items-center">
@@ -1470,7 +1466,7 @@ const isCurrentUrl = (path) => {
                             <i class="pi pi-search text-xs" aria-hidden="true" />
                             <span :class="['hidden lg:inline font-medium', isMobileNavyTopbar ? 'text-white' : 'text-slate-700']">Cari menu &amp; pegawai...</span>
                             <span :class="['lg:hidden font-medium', isMobileNavyTopbar ? 'text-white' : 'text-slate-700']">Cari</span>
-                            <kbd class="hidden lg:inline-block ml-1 font-mono text-[11px] bg-white px-1.5 py-0.5 rounded border border-slate-300 text-slate-600">Ctrl K</kbd>
+                            <kbd class="hidden lg:inline-block ml-1 font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-slate-300 text-slate-600">Ctrl K</kbd>
                         </button>
                         <div ref="notificationWrapper" class="relative">
                             <button
@@ -1491,7 +1487,7 @@ const isCurrentUrl = (path) => {
                                     v-if="notificationCount > 0"
                                     aria-hidden="true"
                                     :class="[
-                                        'absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-rose-700 text-white font-bold text-[10px] flex items-center justify-center ring-2 shadow-xs',
+                                        'absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-rose-700 text-white font-bold text-[0.6875rem] leading-none flex items-center justify-center ring-2 shadow-xs',
                                         isMobileNavyTopbar ? 'ring-[#0b1c34]' : 'ring-white',
                                     ]"
                                 >
@@ -1507,23 +1503,23 @@ const isCurrentUrl = (path) => {
                             >
                                 <div class="flex items-center justify-between pb-3 border-b border-slate-100 gap-2">
                                     <div class="flex items-center gap-2">
-                                        <h2 class="text-xs font-bold text-slate-800">Pemberitahuan</h2>
+                                        <h2 class="text-sm font-bold text-slate-800">Pemberitahuan</h2>
                                         <span
                                             v-if="notificationCount > 0"
-                                            class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800"
+                                            class="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800"
                                         >
                                             {{ notificationCount }} Baru
                                         </span>
                                         <span
                                             v-else
-                                            class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600"
+                                            class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600"
                                         >
                                             Tidak ada baru
                                         </span>
                                     </div>
                                     <button
                                         type="button"
-                                        class="min-h-11 px-3 inline-flex items-center justify-center rounded-lg text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-semibold cursor-pointer"
+                                        class="min-h-11 px-3 inline-flex items-center justify-center rounded-lg text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-semibold cursor-pointer"
                                         @click="showNotifications = false"
                                     >
                                         Tutup
@@ -1533,7 +1529,7 @@ const isCurrentUrl = (path) => {
                                 <div class="divide-y divide-slate-100 max-h-[60vh] sm:max-h-80 overflow-y-auto custom-scrollbar my-1">
                                     <div v-if="notifications.length === 0" class="py-8 text-center text-slate-600">
                                         <i class="pi pi-bell-slash text-2xl text-slate-500 mb-2 block" aria-hidden="true" />
-                                        <p class="text-xs font-medium text-slate-700">Tidak ada pemberitahuan baru</p>
+                                        <p class="text-sm font-medium text-slate-700">Tidak ada pemberitahuan baru</p>
                                         <p class="text-xs text-slate-600 mt-0.5">Semua tugas persetujuan dan verifikasi telah selesai.</p>
                                     </div>
 
@@ -1553,17 +1549,17 @@ const isCurrentUrl = (path) => {
                                         </div>
                                         <div class="min-w-0 flex-1">
                                             <div class="flex items-center justify-between gap-1 mb-0.5">
-                                                <p class="text-xs font-bold text-slate-800 truncate">
+                                                <p class="text-sm font-bold text-slate-800 truncate">
                                                     {{ item.title }}
                                                 </p>
-                                                <span :class="['text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0', item.badgeClass]">
+                                                <span :class="['text-xs font-bold px-1.5 py-0.5 rounded-full shrink-0', item.badgeClass]">
                                                     {{ item.badge }}
                                                 </span>
                                             </div>
-                                            <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                                            <p class="text-sm text-slate-700 line-clamp-2 leading-relaxed">
                                                 {{ item.message }}
                                             </p>
-                                            <span class="text-[11px] text-slate-600 mt-1 block">
+                                            <span class="text-xs text-slate-600 mt-1 block">
                                                 {{ item.time }}
                                             </span>
                                         </div>
@@ -1593,10 +1589,10 @@ const isCurrentUrl = (path) => {
                                 />
                                 <span class="sr-only sm:hidden">Menu akun {{ currentUser.displayName }}</span>
                                 <div class="hidden sm:block text-left">
-                                    <div :class="['text-xs font-bold leading-tight', isMobileNavyTopbar ? 'text-white' : 'text-slate-800']">
+                                    <div :class="['text-sm font-bold leading-tight', isMobileNavyTopbar ? 'text-white' : 'text-slate-800']">
                                         {{ currentUser.displayName }}
                                     </div>
-                                    <div :class="['text-[11px] font-medium leading-tight capitalize', isMobileNavyTopbar ? 'text-blue-200' : 'text-slate-600']">
+                                    <div :class="['text-xs font-medium leading-tight capitalize', isMobileNavyTopbar ? 'text-blue-200' : 'text-slate-600']">
                                         {{ currentUser.positionName }}
                                     </div>
                                 </div>
@@ -1630,16 +1626,11 @@ const isCurrentUrl = (path) => {
                 />
                 <slot />
             </main>
-            <footer class="px-4 sm:px-6 py-4 border-t border-slate-200 text-xs text-slate-600 flex flex-col sm:flex-row items-center justify-between gap-2.5 mt-auto bg-white shrink-0 text-center sm:text-left">
-                <div class="flex items-center justify-center sm:justify-start gap-1.5 flex-wrap">
-                    <span>© 2026</span>
-                    <span class="font-semibold text-slate-800">E-SDM KFPB v2.0</span>
-                    <span class="text-slate-500" aria-hidden="true">•</span>
-                    <span>PT Kimia Farma Plant Banjaran</span>
-                </div>
-                <div class="flex items-center justify-center gap-2 text-xs text-slate-600 flex-wrap">
-                    <span>Portal Sumber Daya Manusia Internal</span>
-                </div>
+            <footer class="px-4 sm:px-6 py-4 border-t border-slate-200 text-xs text-slate-600 flex items-center justify-center sm:justify-start gap-1.5 flex-wrap mt-auto bg-white shrink-0 text-center sm:text-left">
+                <span>© 2026</span>
+                <span class="font-semibold text-slate-800">E-SDM KFPB v2.0</span>
+                <span class="text-slate-500" aria-hidden="true">•</span>
+                <span>PT Kimia Farma Plant Banjaran</span>
             </footer>
         </div>
         <div
@@ -1663,7 +1654,7 @@ const isCurrentUrl = (path) => {
                         placeholder="Ketik untuk mencari menu, direktori pegawai, atau layanan..."
                         class="w-full text-sm text-slate-800 placeholder-slate-500 px-2 py-1.5 rounded-md focus-visible:outline-2 focus-visible:outline-[#005BAC]"
                     />
-                    <kbd class="hidden sm:inline text-[11px] font-mono bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-300 shrink-0">ESC</kbd>
+                    <kbd class="hidden sm:inline text-xs font-mono bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-300 shrink-0">ESC</kbd>
                     <button
                         type="button"
                         aria-label="Tutup pencarian"
@@ -1674,7 +1665,7 @@ const isCurrentUrl = (path) => {
                     </button>
                 </div>
                 <div class="p-2 max-h-80 overflow-y-auto custom-scrollbar">
-                    <div v-if="searchMenus.length === 0" class="p-6 text-center text-xs text-slate-600">
+                    <div v-if="searchMenus.length === 0" class="p-6 text-center text-sm text-slate-600">
                         Tidak ada menu yang sesuai dengan kata kunci "{{ searchQuery }}"
                     </div>
                     <div v-else class="space-y-1">
@@ -1690,7 +1681,7 @@ const isCurrentUrl = (path) => {
                                     <i :class="[item.icon, 'text-xs']" aria-hidden="true" />
                                 </div>
                                 <div>
-                                    <p class="text-xs font-semibold">{{ item.label }}</p>
+                                    <p class="text-sm font-semibold">{{ item.label }}</p>
                                     <p class="text-xs text-slate-600">{{ item.category }}</p>
                                 </div>
                             </div>
