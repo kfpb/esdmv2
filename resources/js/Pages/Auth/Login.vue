@@ -168,7 +168,7 @@ const submit = () => {
 <template>
     <Head title="Masuk E-SDM KFPB" />
 
-    <div class="min-h-screen min-h-[100dvh] w-full flex flex-col lg:flex-row bg-[#f5f5f9] font-sans antialiased text-slate-700 overflow-x-clip">
+    <div class="login-viewport w-full flex flex-col lg:flex-row bg-[#f5f5f9] font-sans antialiased text-slate-700 overflow-x-clip">
         <aside aria-label="Informasi Portal E-SDM" class="hidden lg:flex lg:w-1/2 bg-[#0b1c34] text-white flex-col p-10 xl:p-12 select-none border-r border-[#172c4d]">
             <div class="w-full max-w-md mx-auto flex-1 flex flex-col justify-between">
                 <div class="flex items-center gap-3.5">
@@ -180,7 +180,7 @@ const submit = () => {
                             <span class="text-xl font-bold tracking-tight text-white leading-none">
                                 E-SDM KFPB
                             </span>
-                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#c2410c] text-white leading-none">
+                            <span class="text-xs font-bold px-1.5 py-0.5 rounded bg-[#c2410c] text-white leading-none">
                                 v2.0
                             </span>
                         </div>
@@ -205,37 +205,39 @@ const submit = () => {
             </div>
         </aside>
 
-        <div class="flex-1 w-full lg:w-1/2 lg:relative flex flex-col bg-[#f5f5f9]">
-            <div class="relative flex-1 flex flex-col justify-center px-4 pt-8 pb-6 sm:px-8 sm:py-10 lg:px-12 lg:py-16">
-                <div
-                    aria-hidden="true"
-                    class="vt-mobile-navy lg:hidden absolute inset-x-0 top-0 h-[56%] min-h-[240px] bg-[#0b1c34] rounded-b-[48px] sm:rounded-b-[64px] pointer-events-none"
-                />
+        <div class="relative flex-1 w-full lg:w-1/2 flex flex-col bg-[#f5f5f9]">
+            <div
+                aria-hidden="true"
+                class="vt-mobile-navy lg:hidden absolute inset-x-0 top-0 h-[52%] min-h-[220px] bg-[#0b1c34] rounded-b-[40px] sm:rounded-b-[56px] pointer-events-none"
+            />
 
-                <div class="vt-login-card relative z-10 w-full max-w-[420px] mx-auto">
-                    <header class="lg:hidden text-center text-white mb-5 sm:mb-6 select-none">
-                        <div class="size-12 rounded-2xl bg-white border border-white/25 shadow-xs flex items-center justify-center p-2 mx-auto mb-2.5">
-                            <img src="/images/esdm-icon.png" alt="Logo E-SDM KFPB" width="96" height="96" fetchpriority="high" class="size-8 object-contain" />
+            <div class="relative z-10 flex-1 flex flex-col px-4 py-3 sm:px-8 sm:py-6 lg:px-12 lg:py-16">
+                <div class="vt-login-card w-full max-w-[420px] mx-auto my-auto">
+                    <header class="lg:hidden flex items-center justify-center gap-3 text-left text-white mb-4 sm:mb-6 select-none">
+                        <div class="size-10 sm:size-11 rounded-xl bg-white border border-white/25 shadow-xs flex items-center justify-center p-1.5 shrink-0">
+                            <img src="/images/esdm-icon.png" alt="Logo E-SDM KFPB" width="96" height="96" fetchpriority="high" class="size-7 object-contain" />
                         </div>
-                        <div class="flex items-center justify-center gap-2">
-                            <span class="text-xl font-bold tracking-tight text-white leading-none">
-                                E-SDM KFPB
-                            </span>
-                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#c2410c] text-white leading-none">
-                                v2.0
-                            </span>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg sm:text-xl font-bold tracking-tight text-white leading-none">
+                                    E-SDM KFPB
+                                </span>
+                                <span class="text-xs font-bold px-1.5 py-0.5 rounded bg-[#c2410c] text-white leading-none">
+                                    v2.0
+                                </span>
+                            </div>
+                            <p class="text-xs text-blue-200 font-medium mt-1 leading-tight">
+                                PT Kimia Farma Plant Banjaran
+                            </p>
                         </div>
-                        <p class="text-xs text-blue-200 font-medium mt-1">
-                            PT Kimia Farma Plant Banjaran
-                        </p>
                     </header>
 
-                    <main class="w-full bg-white border border-slate-200/90 rounded-2xl shadow-md lg:shadow-xs p-6 sm:p-8">
-                        <div class="mb-6">
+                    <main class="w-full bg-white border border-slate-200/90 rounded-2xl shadow-md lg:shadow-xs p-5 sm:p-8">
+                        <div class="mb-4 sm:mb-6">
                             <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                                 Masuk ke Akun
                             </h1>
-                            <p class="text-sm text-slate-600 mt-1">
+                            <p class="text-sm text-slate-600 mt-0.5 sm:mt-1">
                                 Gunakan NIP atau username Anda.
                             </p>
                         </div>
@@ -243,7 +245,7 @@ const submit = () => {
                         <div
                             v-if="status"
                             role="status"
-                            class="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2.5"
+                            class="mb-4 sm:mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2.5"
                         >
                             <i class="pi pi-check-circle text-base text-emerald-700 shrink-0" aria-hidden="true" />
                             <span>{{ status }}</span>
@@ -256,7 +258,7 @@ const submit = () => {
                             id="auth-error"
                             role="alert"
                             tabindex="-1"
-                            class="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs flex items-start gap-2.5 animate-shake focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
+                            class="mb-4 sm:mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs flex items-start gap-2.5 animate-shake focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
                         >
                             <i class="pi pi-exclamation-triangle text-base text-rose-700 shrink-0 mt-0.5" aria-hidden="true" />
                             <div class="leading-snug">
@@ -265,9 +267,9 @@ const submit = () => {
                             </div>
                         </div>
 
-                        <form @submit.prevent="submit" novalidate :aria-busy="form.processing" class="space-y-4">
+                        <form @submit.prevent="submit" novalidate :aria-busy="form.processing" class="space-y-3 sm:space-y-4">
                             <div>
-                                <label for="login" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <label for="login" class="block text-xs font-semibold text-slate-700 mb-1 sm:mb-1.5">
                                     NIP / Username
                                 </label>
                                 <input
@@ -307,7 +309,7 @@ const submit = () => {
                             </div>
 
                             <div>
-                                <label for="password" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <label for="password" class="block text-xs font-semibold text-slate-700 mb-1 sm:mb-1.5">
                                     Kata Sandi
                                 </label>
                                 <div
@@ -387,7 +389,7 @@ const submit = () => {
                                 </p>
                             </div>
 
-                            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-0.5">
+                            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                                 <label class="inline-flex items-center gap-2 min-h-[44px] py-2 cursor-pointer select-none">
                                     <Checkbox v-model="form.remember" :binary="true" inputId="remember" :disabled="form.processing" class="login-checkbox" />
                                     <span class="text-xs text-slate-700 font-medium">Ingat saya</span>
@@ -403,7 +405,7 @@ const submit = () => {
                                 </button>
                             </div>
 
-                            <div class="pt-1">
+                            <div class="pt-0.5 sm:pt-1">
                                 <button
                                     type="submit"
                                     :disabled="form.processing"
@@ -423,7 +425,7 @@ const submit = () => {
                 </div>
             </div>
 
-            <footer class="relative z-10 py-4 px-4 text-center text-xs text-slate-600 shrink-0 lg:absolute lg:inset-x-0 lg:bottom-0 lg:py-5">
+            <footer class="login-footer relative z-10 pt-2 pb-3 sm:py-4 px-4 text-center text-xs text-slate-600 shrink-0 lg:absolute lg:inset-x-0 lg:bottom-0 lg:py-5">
                 © 2026 PT Kimia Farma Plant Banjaran
             </footer>
         </div>
@@ -446,42 +448,34 @@ const submit = () => {
             }"
             @after-hide="handleHelpDialogHide"
         >
-            <div class="space-y-3.5 text-xs text-slate-700 leading-relaxed pt-1">
+            <div class="space-y-4 text-sm text-slate-700 leading-relaxed pt-1">
                 <p>
-                    Pemulihan kata sandi dilakukan melalui verifikasi unit kerja untuk menjaga keamanan data kepegawaian:
+                    Pemulihan kata sandi dilakukan lewat verifikasi SDM pada jam kerja operasional:
                 </p>
 
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
-                    <div class="flex items-start gap-2.5">
-                        <span class="size-5 rounded-full bg-blue-100 text-[#005BAC] font-bold flex items-center justify-center shrink-0 text-[11px]">1</span>
-                        <span>Datang langsung ke <strong>SDM</strong> (Gedung Office Plant Banjaran).</span>
-                    </div>
-                    <div class="flex items-start gap-2.5">
-                        <span class="size-5 rounded-full bg-blue-100 text-[#005BAC] font-bold flex items-center justify-center shrink-0 text-[11px]">2</span>
-                        <span>Hubungi Helpdesk SDM KFPB dengan menyertakan <strong>NIP, Nama Lengkap, dan Unit Kerja</strong>.</span>
-                    </div>
-                </div>
+                <ol class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                    <li class="flex items-start gap-3">
+                        <span class="size-6 rounded-full bg-blue-100 text-[#005BAC] font-bold flex items-center justify-center shrink-0 text-xs mt-0.5">1</span>
+                        <span>Datang ke ruang <strong>SDM</strong> (Gedung Office Plant Banjaran).</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="size-6 rounded-full bg-blue-100 text-[#005BAC] font-bold flex items-center justify-center shrink-0 text-xs mt-0.5">2</span>
+                        <span>Atau hubungi <strong>Helpdesk SDM &amp; ME-LE KFPB</strong> dengan menyertakan <strong>NIP, Nama Lengkap, dan Unit Kerja</strong>.</span>
+                    </li>
+                </ol>
 
-                <div class="bg-blue-50 border border-blue-200/80 rounded-xl p-3 text-slate-800 flex items-center gap-3">
-                    <i class="pi pi-phone text-base text-[#005BAC] shrink-0" aria-hidden="true" />
-                    <div class="min-w-0 flex-1">
-                        <div class="font-bold text-xs text-slate-900">Helpdesk SDM &amp; ME-LE KFPB</div>
-                        <div class="text-xs text-slate-700">(Jam Kerja Operasional)</div>
-                    </div>
-                </div>
-
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-700 flex items-start gap-2.5">
+                <p class="text-xs text-slate-600 flex items-start gap-2">
                     <i class="pi pi-info-circle text-[#005BAC] text-sm mt-0.5 shrink-0" aria-hidden="true" />
                     <span>
-                        <strong>Catatan akun lama:</strong> Kata sandi tetap sama dengan sistem E-SDM sebelumnya (telah dimigrasikan).
+                        <strong>Akun lama:</strong> kata sandi tetap sama dengan E-SDM sebelumnya.
                     </span>
-                </div>
+                </p>
             </div>
 
             <template #footer>
                 <button
                     type="button"
-                    class="min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005BAC] transition-colors motion-reduce:transition-none cursor-pointer"
+                    class="min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005BAC] transition-colors motion-reduce:transition-none cursor-pointer"
                     @click="showHelpModal = false"
                 >
                     Tutup
@@ -492,6 +486,28 @@ const submit = () => {
 </template>
 
 <style scoped>
+.login-viewport {
+    min-height: 100vh;
+}
+
+@supports (min-height: 100dvh) {
+    .login-viewport {
+        min-height: 100dvh;
+    }
+}
+
+@media (max-width: 639px) {
+    .login-footer {
+        padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+    .login-footer {
+        padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+    }
+}
+
 .login-checkbox {
     --p-checkbox-border-color: #75859c;
     --p-checkbox-hover-border-color: #45556c;
